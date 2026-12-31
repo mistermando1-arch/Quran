@@ -51,7 +51,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 .svg-layer{position:absolute;inset:0;z-index:2;display:none;background:var(--paper);pointer-events:none}.svg-layer svg{width:100%;height:100%;display:block}.svg-layer .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.10!important;stroke:#a87822!important;stroke-opacity:.10!important;stroke-width:.7!important}
 
 html,body{background:#100b07}
-#reader{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 12%,#87613d 0,#382417 43%,#100a06 100%);overflow:hidden}
+#reader{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 12%,#87613d 0,#382417 43%,#100a06 100%);overflow:hidden}#reader>*{position:relative;z-index:1}
 #reader:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.23;background:repeating-linear-gradient(115deg,transparent 0 38px,#d4ae6a0b 39px 40px),radial-gradient(ellipse at 50% 80%,#c48c4820,transparent 60%)}
 .book-stage{position:relative;isolation:isolate;overflow:hidden;touch-action:none;min-height:0;flex:1 1 auto;height:auto;display:flex;align-items:center;justify-content:center;padding:8px 10px 0;z-index:1}
 .book{z-index:2;position:relative;margin:auto;width:min(94vw,1120px,calc((100dvh - 330px)*1.25));aspect-ratio:1.25/1;max-height:100%;transform:rotateX(var(--tilt,-2deg)) scale(var(--zoom,1));-webkit-transform:rotateX(var(--tilt,-2deg)) scale(var(--zoom,1));transform-origin:center center;transform-style:preserve-3d;transition:transform .18s ease-out,-webkit-transform .18s ease-out;filter:drop-shadow(0 25px 22px #000b)}
@@ -134,9 +134,9 @@ async function fetchPage(n){
  const j=await r.json();if(!j.data||!Array.isArray(j.data.ayahs))throw Error('Invalid ayah data');return j.data.ayahs;
 }
 async function loadAyahs(p){
- const token=++loadToken;ayahs=[];ayahIndex=0;
- try{const pair=viewMode==='single'?[await fetchPage(p)]:await Promise.all([fetchPage(p),fetchPage(p+1)]);if(token!==loadToken)return;ayahs=pair.flat().sort((a,b)=>a.number-b.number);return ayahs}
- catch(e){if(token===loadToken)$('status').textContent='تعذر تحميل بيانات الآيات؛ تحقق من الإنترنت ثم أعد المحاولة.';return []}
+ const token=++loadToken;ayahs=[];ayahIndex=0;$('play').disabled=true;
+ try{const pair=viewMode==='single'?[await fetchPage(p)]:await Promise.all([fetchPage(p),fetchPage(p+1)]);if(token!==loadToken)return;ayahs=pair.flat().sort((a,b)=>a.number-b.number);$('play').disabled=false;return ayahs}
+ catch(e){if(token===loadToken){$('play').disabled=false;$('status').textContent='تعذر تحميل بيانات الآيات؛ تحقق من الإنترنت ثم أعد المحاولة.'}return []}
 }
 function audioURL(a){return 'https://everyayah.com/data/'+$('reciter').value+'/'+String(a.surah.number).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3'}
 function highlightAyah(a){
@@ -214,7 +214,7 @@ $('nextPage').onclick=()=>{playing=false;$('audio').pause();showPage(page+pageSt
 $('viewMode').value=viewMode;
 $('viewMode').onchange=e=>{const oldPage=page;viewMode=e.target.value;playing=false;$('audio').pause();showPage(oldPage)};
 $('pageNo').onchange=()=>{playing=false;$('audio').pause();showPage($('pageNo').value)};
-$('play').onclick=()=>{if(!playing){playing=true;playCurrent()}};
+$('play').onclick=()=>{if(playing)return;if(!ayahs.length){$('status').textContent='انتظر اكتمال تحميل بيانات الصفحة ثم اضغط تشغيل مرة أخرى.';return}playing=true;playCurrent()};
 $('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة'};
 function updateTransform(){const b=$('book');b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom}
 $('zoom').oninput=e=>{zoom=Number(e.target.value);updateTransform()};
@@ -234,7 +234,7 @@ function beginTurn(e){
  if(turning||drag||pinchActive)return;
  const rect=$('book').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,edge=Math.max(30,Math.min(82,rect.width*.10));
  if(x<0||x>rect.width||y<0||y>rect.height)return;
- let dir=null;if(x<edge&&page>1)dir='prev';else if(x>rect.width-edge&&page<(viewMode==='single'?604:603))dir='next';if(!dir)return;
+ let dir=null;if(viewMode==='single'){if(x>rect.width-edge&&page<604)dir='next';else if(x<edge&&page>1)dir='prev'}else{if(x<edge&&page<603)dir='next';else if(x>rect.width-edge&&page>1)dir='prev'}if(!dir)return;
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
  const front=document.createElement('div');front.className='turn-face front';const back=document.createElement('div');back.className='turn-face back';
  const fi=document.createElement('img'),bi=document.createElement('img');
@@ -256,7 +256,7 @@ $('stage').addEventListener('pointermove',e=>{
 });
 $('stage').addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- const threshold=Math.max(28,rect.width*.16);const valid=drag.dir==='next'?dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75;
+ const threshold=Math.max(28,rect.width*.16);const valid=viewMode==='single'?(drag.dir==='next'?dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75):(drag.dir==='next'?dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75);
  finishTurn(valid);
 });
 $('stage').addEventListener('pointercancel',()=>finishTurn(false));
