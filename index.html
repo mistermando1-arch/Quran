@@ -7,13 +7,13 @@
 <title>القرآن الكريم — فكرة وإعداد أبو يزن</title>
 <style>
 :root{--gold:#d6b45d;--gold2:#f0d98e;--dark:#1b120b;--green:#123b2e;--paper:#f5e9cf}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#170f09;color:#f6e6bd;font-family:Tahoma,"Noto Naskh Arabic",serif}body{overflow-x:hidden}button,input,select{font:inherit}button{cursor:pointer;color:#f6e2a9;background:linear-gradient(#53391d,#21150c);border:1px solid #b28a3e;border-radius:10px;padding:9px 13px;box-shadow:0 2px 7px #0007}button:active{transform:translateY(1px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#170f09;color:#f6e6bd;font-family:Tahoma,"Noto Naskh Arabic",serif}body{overflow-x:hidden}button,input,select{font:inherit}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{cursor:pointer;color:#f6e2a9;background:linear-gradient(#53391d,#21150c);border:1px solid #b28a3e;border-radius:10px;padding:9px 13px;box-shadow:0 2px 7px #0007}button:active{transform:translateY(1px)}
 #coverScreen{min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at center,#9a7044 0,#382416 54%,#120b07 100%)}
 .cover{width:min(86vw,470px);min-height:min(76vh,680px);padding:26px;border:5px double #d4b15c;border-radius:13px;background:linear-gradient(135deg,#0e392b,#09251d 60%,#123d2e);box-shadow:0 22px 55px #000b,inset 0 0 0 8px #ffffff0a,inset 0 0 0 12px #c8a44c55;display:flex;flex-direction:column;align-items:center;justify-content:space-around;text-align:center;position:relative}
 .cover:before{content:"۞";position:absolute;inset:12px;border:1px solid #d7b85e66;border-radius:7px;display:grid;place-items:start center;padding-top:18px;color:#e2c36f;font-size:28px;pointer-events:none}
 .cover .bism{font-size:19px;color:#e9d79e;margin-top:35px}.cover h1{font-size:clamp(30px,7vw,48px);line-height:1.6;color:#f3dfa0;text-shadow:0 2px 5px #000;margin:12px 0}.cover .sub{font-size:17px;color:#d5c18a}.cover .orn{font-size:34px;color:#d5b45d}.cover .dedication{font-size:16px;line-height:2;color:#f4e4b9;border-top:1px solid #d5b45d88;padding-top:18px;width:90%}.cover .prepared{font-size:16px;color:#f3d783;font-weight:bold}.cover button{font-size:18px;padding:12px 30px;background:linear-gradient(#d7b45b,#8d6724);color:#21170a;border:1px solid #f5df9a;font-weight:bold}
-#reader{display:none;min-height:100svh;min-height:100dvh;background:radial-gradient(ellipse at 50% 35%,#ad8759,#50341e 65%,#160e08);padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e08);border-bottom:2px solid var(--gold);padding:8px 10px;box-shadow:0 5px 18px #0008}.brand{text-align:center;color:var(--gold2);font-weight:bold;font-size:17px;margin-bottom:8px}.toolbar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.toolbar select,.toolbar input{max-width:190px;min-width:0;background:#24170d;color:#f6e8c6;border:1px solid #a98543;border-radius:8px;padding:8px}.toolbar input{width:65px}.toolbar .small{padding:8px 10px}
+#reader{display:none;min-height:100svh;min-height:100dvh;height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#ad8759,#50341e 65%,#160e08);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e08);border-bottom:2px solid var(--gold);padding:8px 10px;box-shadow:0 5px 18px #0008}.brand{text-align:center;color:var(--gold2);font-weight:bold;font-size:17px;margin-bottom:8px}.toolbar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.page-nav{display:inline-flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;gap:5px;white-space:nowrap}.page-nav button{min-width:44px}.toolbar select,.toolbar input{max-width:190px;min-width:0;background:#24170d;color:#f6e8c6;border:1px solid #a98543;border-radius:8px;padding:8px}.toolbar input{width:65px}.toolbar .small{padding:8px 10px}
 .book-stage{height:calc(100svh - 120px);height:calc(100dvh - 120px);min-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px 10px;perspective:1400px;touch-action:pan-y pinch-zoom}
 .book{direction:ltr;width:min(96vw, min(1280px, calc((100dvh - 205px)*1.25)));aspect-ratio:1.25/1;max-height:100%;position:relative;display:flex;align-items:stretch;filter:drop-shadow(0 18px 20px #0009);transform:rotateX(var(--tilt,-5deg)) scale(var(--zoom,1));transform-origin:center center;transition:transform .15s ease-out}
 .book:before{content:"";position:absolute;inset:-12px -14px -18px;background:linear-gradient(90deg,#1d120b,#62401f 3%,#24150c 7%,#6a4723 50%,#24150c 93%,#674522 97%,#1b1009);border:2px solid #b28b42;border-radius:5px;box-shadow:inset 0 0 0 5px #160d08;z-index:0}
@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 .spine{position:absolute;z-index:3;top:0;bottom:0;left:50%;width:9px;transform:translateX(-50%);background:linear-gradient(90deg,#765126,#f2d99a 42%,#7d5528 70%,#3a2412);box-shadow:0 0 8px #3b2415;pointer-events:none}
 .page.turn-next{animation:turnNext .48s ease-in forwards}.page.turn-prev{animation:turnPrev .48s ease-in forwards}@keyframes turnNext{0%{transform:rotateY(0)}100%{transform:rotateY(-82deg)}}@keyframes turnPrev{0%{transform:rotateY(0)}100%{transform:rotateY(82deg)}}
 .status{text-align:center;color:#ead49c;font-size:12px;padding:5px}.footer{text-align:center;padding:8px;color:#d7bd82;font-size:13px}.zoom-controls{display:flex;align-items:center;gap:6px}.zoom-controls input{width:85px;accent-color:#d6b45d}.hint{text-align:center;color:#f1dfb7aa;font-size:12px;padding:0 8px 10px}
-@media(max-width:600px){header{padding:7px 6px}.brand{font-size:15px;margin-bottom:6px}.toolbar{gap:4px}.toolbar select{flex:1 1 38%;max-width:none;padding:7px 5px;font-size:12px}.toolbar input{width:48px;padding:7px 3px}.toolbar button{padding:7px 9px;font-size:13px}.book-stage{height:calc(100svh - 160px);min-height:300px;padding:12px 5px}.book{width:96vw;max-height:72vh;aspect-ratio:1.25/1}.spine{width:6px}.zoom-controls input{width:65px}.hint{font-size:11px}}
+@media(max-width:600px){#reader{height:100svh;height:100dvh;overflow:hidden}header{position:relative;flex:0 0 auto;padding:7px 6px}.brand{font-size:15px;margin-bottom:6px}.toolbar{gap:4px;row-gap:6px}.page-nav{order:0;gap:4px}.page-nav button{min-width:54px;padding:8px 10px}.toolbar select{flex:1 1 38%;max-width:none;padding:7px 5px;font-size:12px}.toolbar input{width:48px;padding:7px 3px}.toolbar button{padding:7px 9px;font-size:13px}.book-stage{height:calc(100svh - 160px);min-height:300px;padding:12px 5px}.book{width:96vw;max-height:72vh;aspect-ratio:1.25/1}.spine{width:6px}.zoom-controls input{width:65px}.hint{font-size:11px}}
 @media(orientation:landscape) and (max-height:520px){header{position:relative;padding:4px}.brand{display:none}.book-stage{height:calc(100svh - 75px);min-height:220px;padding:5px}.book{width:min(92vw,1050px);max-height:90svh}.toolbar button,.toolbar select,.toolbar input{padding:4px 7px}}
 
 .cover-meta{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;padding:4px 8px 14px;border-bottom:1px solid #d8b96b66}
@@ -38,7 +38,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 .page{background:#f8efd9;border-color:#d2b67d}
 .page img{object-fit:fill;user-select:none;-webkit-user-drag:none}
 .spine{width:12px;background:linear-gradient(90deg,#4b2d15,#c49b50 22%,#f8e1a2 48%,#8b612d 75%,#3a2110);box-shadow:0 0 14px #160d08}
-.turn-sheet{position:absolute;top:0;bottom:0;width:50%;z-index:5;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.turn-sheet{position:absolute;top:0;bottom:0;width:50%;z-index:5;transform-style:preserve-3d;pointer-events:none;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .turn-sheet.next{right:0;transform-origin:left center}
 .turn-sheet.prev{left:0;transform-origin:right center}
 .turn-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;background:#f4e8cf;border:1px solid #c9ad77;box-shadow:0 5px 20px #0004}
@@ -52,9 +52,9 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 
 html,body{background:#100b07}
 #reader{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 12%,#87613d 0,#382417 43%,#100a06 100%);overflow:hidden}
-#reader:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background:repeating-linear-gradient(115deg,transparent 0 38px,#d4ae6a0b 39px 40px),radial-gradient(ellipse at 50% 80%,#c48c4820,transparent 60%)}
-.book-stage{position:relative;isolation:isolate;overflow:visible;touch-action:none;min-height:430px}
-.book{z-index:2;position:relative;width:min(92vw,1120px);aspect-ratio:1.28/1;max-height:calc(100% - 85px);transform:rotateX(var(--tilt,-2deg)) scale(var(--zoom,1));transform-style:preserve-3d;filter:drop-shadow(0 25px 22px #000b)}
+#reader:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.23;background:repeating-linear-gradient(115deg,transparent 0 38px,#d4ae6a0b 39px 40px),radial-gradient(ellipse at 50% 80%,#c48c4820,transparent 60%)}
+.book-stage{position:relative;isolation:isolate;overflow:hidden;touch-action:none;min-height:0;flex:1 1 auto;height:auto;display:flex;align-items:center;justify-content:center;padding:8px 10px 0;z-index:1}
+.book{z-index:2;position:relative;margin:auto;width:min(94vw,1120px,calc((100dvh - 330px)*1.25));aspect-ratio:1.25/1;max-height:100%;transform:rotateX(var(--tilt,-2deg)) scale(var(--zoom,1));-webkit-transform:rotateX(var(--tilt,-2deg)) scale(var(--zoom,1));transform-origin:center center;transform-style:preserve-3d;transition:transform .18s ease-out,-webkit-transform .18s ease-out;filter:drop-shadow(0 25px 22px #000b)}
 .wooden-stand{position:absolute;z-index:1;left:50%;bottom:7px;width:min(78vw,900px);height:100px;transform:translateX(-50%);perspective:700px;pointer-events:none}
 .stand-top{position:absolute;left:0;right:0;top:0;height:46px;border-radius:12px 12px 8px 8px;background:repeating-linear-gradient(7deg,#5a3218 0 8px,#704322 9px 13px,#4a2814 14px 17px);border:2px solid #b98a48;box-shadow:inset 0 3px 8px #e7bd7540,0 14px 20px #0009;transform:rotateX(54deg) scaleX(1.03)}
 .stand-top:after{content:"";position:absolute;inset:5px;border:1px solid #e0b66c80;border-radius:8px}
@@ -66,7 +66,7 @@ html,body{background:#100b07}
 .audio-track-note{text-align:center;color:#bca77c;font-size:10px}.audio-settings{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:5px;color:#e9d7ae;font-size:12px}.audio-settings label{display:flex;align-items:center;gap:5px}.audio-settings input{width:95px;accent-color:#d9b65e;direction:ltr}.audio-settings select{background:#24170d;color:#f6e8c6;border:1px solid #a98543;border-radius:7px;padding:4px}.fullscreen-btn{padding:7px 10px}
 .page .svg-layer{mix-blend-mode:multiply}
 .svg-layer .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.16!important;stroke:#b88935!important;stroke-opacity:.35!important;stroke-width:1!important;filter:drop-shadow(0 0 2px #d5b35d55)}
-@media(max-width:600px){.book-stage{min-height:360px;height:calc(100svh - 210px);padding-bottom:92px}.book{width:94vw;max-height:calc(100% - 78px);aspect-ratio:1.18/1}.book.single-page{width:min(94vw,520px,calc((100dvh - 270px)*.72));aspect-ratio:.68/1;max-height:calc(100% - 72px)}.book.single-page .page.left{display:none}.book.single-page .page.right{width:100%;border-radius:5px}.book.single-page .spine{display:none}.wooden-stand{width:83vw;height:80px;bottom:3px}.stand-top{height:38px}.stand-leg{height:48px;top:28px}.audio-panel{padding:7px 10px}.audio-meta{font-size:11px}}
+@media(max-width:600px){.book-stage{height:auto;min-height:0;flex:1 1 auto;padding:8px 6px 0;overflow:hidden}.book{width:min(96vw,calc((100dvh - 360px)*1.25));max-height:100%;aspect-ratio:1.25/1}.book.single-page{width:min(90vw,520px,calc((100dvh - 330px)*.70));aspect-ratio:.70/1;max-height:100%}.book.single-page .page.left{display:none}.book.single-page .page.right{width:100%;border-radius:5px}.book.single-page .spine{display:none}.wooden-stand{width:83vw;height:80px;bottom:3px}.stand-top{height:38px}.stand-leg{height:48px;top:28px}.audio-panel{padding:7px 10px}.audio-meta{font-size:11px}}
 @media(orientation:landscape) and (max-height:520px){.book-stage{min-height:240px;height:calc(100svh - 160px);padding-bottom:65px}.wooden-stand{height:65px}.stand-top{height:30px}.stand-leg{height:35px;top:22px}}
 
 
@@ -80,7 +80,8 @@ html,body{background:#100b07}
 .turn-sheet.prev{right:0;left:auto;transform-origin:left center}
 .book.single-page .turn-sheet{width:100%}
 .book.single-page .turn-sheet.next{right:0;left:auto;transform-origin:left center}
-.book.single-page .turn-sheet.prev{left:0;right:auto;transform-origin:right center}
+.book.single-page .turn-sheet.prev{left:auto;right:0;transform-origin:right center}
+.book.single-page .turn-sheet.next{left:0;right:auto;transform-origin:left center}
 @media(max-width:600px){.cover-meta{margin-top:38px;gap:5px;padding:10px}.cover-meta .dedication{font-size:16px}.brand{justify-content:center;gap:4px}.brand .page-dua{font-size:12px;border:0;padding:0;width:100%;text-align:center}}
 
 </style>
@@ -92,7 +93,7 @@ html,body{background:#100b07}
 <div class="dedication">مصحف المدينة المنورة · رواية حفص عن عاصم</div><button id="openBook">افتح المصحف</button></div></section>
 <section id="reader"><header><div class="brand">📖 القرآن الكريم <span>· فكرة وإعداد أبو يزن</span><span class="page-dua">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</span></div><div class="toolbar">
 <button id="coverBtn" class="small" title="الغلاف">الغلاف</button><label for="viewMode">العرض</label><select id="viewMode" aria-label="طريقة عرض الصفحات"><option value="single">صفحة واحدة</option><option value="spread">صفحتان</option></select><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
-<button id="prevPage">❮</button><button id="nextPage">❯</button>
+<span class="page-nav" aria-label="التنقل بين الصفحات"><button id="prevPage" type="button" aria-label="الصفحة السابقة">السابق</button><button id="nextPage" type="button" aria-label="الصفحة التالية">التالي</button></span>
 <select id="reciter" aria-label="القارئ">
 <option value="Husary_128kbps">محمود خليل الحصري</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد (مرتل)</option><option value="Abdul_Basit_Mujawwad_128kbps">عبد الباسط عبد الصمد (مجود)</option><option value="Husary_128kbps_Mujawwad">الحصري (مجود)</option><option value="Husary_Muallim_128kbps">الحصري (معلم)</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي (مرتل)</option><option value="Minshawy_Mujawwad_192kbps">المنشاوي (مجود)</option><option value="MaherAlMuaiqly128kbps">ماهر المعيقلي</option><option value="Sudais_128kbps">عبد الرحمن السديس</option><option value="Shuraim_128kbps">سعود الشريم</option><option value="Hudhaify_128kbps">علي بن عبد الرحمن الحذيفي</option><option value="Ghamadi_40kbps">سعد الغامدي</option><option value="Abu_Bakr_Ash-Shaatree_128kbps">أبو بكر الشاطري</option><option value="Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net">أحمد بن علي العجمي</option><option value="Hani_Rifai_192kbps">هاني الرفاعي</option><option value="Abdullaah_3awwaad_Al-Juhaynee_128kbps">عبد الله عواد الجهني</option><option value="Fares_Abbad_64kbps">فارس عباد</option><option value="Ali_Jaber_64kbps">علي جابر</option><option value="Ayman_Sowaid_64kbps">أيمن سويد</option><option value="Akram_AlAlaqimy_128kbps">أكرم العلاقمي</option><option value="Ali_Hajjaj_AlSuesy_128kbps">علي حجاج السويسي</option><option value="Ahmed_Neana_128kbps">أحمد نعينع</option><option value="Muhammad_Ayyoub_128kbps">محمد أيوب</option><option value="Muhammad_Jibreel_128kbps">محمد جبريل</option><option value="Mostafa_Ismail_128kbps">مصطفى إسماعيل</option><option value="Mahmoud_Ali_Al_Banna_128kbps">محمود علي البنا</option><option value="Nasser_Alqatami_128kbps">ناصر القطامي</option><option value="Yasser_Ad-Dussary_128kbps">ياسر الدوسري</option><option value="Salah_Al_Budair_128kbps">صلاح البدير</option><option value="Saad_Al-Ghamdi_64kbps">سعد الغامدي (64)</option><option value="Bandar_Baleela_128kbps">بندر بليلة</option><option value="Khalifa_Al_Tunaiji_64kbps">خليفة الطنيجي</option><option value="Sahl_Yasin_128kbps">سهل ياسين</option><option value="Abdullah_Matroud_128kbps">عبد الله المطرود</option><option value="Ibrahim_Akhdar_32kbps">إبراهيم الأخضر</option><option value="Alafasy_128kbps">مشاري راشد العفاسي</option>
 </select>
@@ -104,7 +105,7 @@ html,body{background:#100b07}
 <div class="audio-panel" dir="rtl"><div class="audio-meta"><span id="audioAyahLabel">جاهز للتلاوة</span><span id="audioClock">00:00 / 00:00</span></div><input id="audioSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="تقدم صوت الآية"><div class="audio-track-note">مؤشر مستقل لتقدم صوت الآية الحالية</div><div class="audio-settings"><label>سرعة التلاوة <select id="playbackRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>عادي 1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label><label>مستوى الصوت <input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label><span id="volumeValue">80%</span></div></div><div class="status" id="status">صفحة 1 و2 · اسحب من طرف الصفحة للتقليب</div>
 <div class="hint">اسحب طرف الصفحة باتجاه المنتصف لقلبها · استخدم عجلة الماوس للتقريب أو اللمس بإصبعين</div>
 <div class="footer">فكرة وإعداد أبو يزن</div></section>
-<audio id="audio" preload="none"></audio>
+<audio id="audio" preload="auto" playsinline webkit-playsinline></audio>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -154,7 +155,7 @@ async function playCurrent(){
  let a=ayahs[ayahIndex];if(!a){playing=false;return}
  const spreadStart=normalizePage(a.page);
  if(spreadStart!==page){await showPage(spreadStart);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
- const audio=$('audio');audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);audio.load();
+ const audio=$('audio');audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);
  try{await audio.play();highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent='تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent='تعذر تحميل ملف هذا القارئ. تحقق من الاتصال أو اختر قارئاً آخر.'}
 }
@@ -196,11 +197,12 @@ $('downloadSurah').onclick=async()=>{
  }catch(e){$('status').textContent='تعذر الحفظ: '+(e&&e.message?e.message:'المتصفح لم يسمح بالتخزين')+'. جرّب متصفحاً يدعم التخزين أو وفر مساحة.'}
  finally{btn.disabled=false;btn.textContent=old}
 };
-$('audio').addEventListener('error',()=>{if(playing){playing=false;$('status').textContent='تعذر تحميل ملف التلاوة لهذا القارئ؛ جرّب قارئاً آخر.'}});
+$('audio').addEventListener('error',()=>{if(playing){playing=false;$('status').textContent='تعذر تشغيل ملف التلاوة. تأكد من اتصال الإنترنت، وأعد الضغط على تشغيل أو اختر قارئاً آخر.'}});
+$('audio').addEventListener('playing',()=>{$('status').textContent='التلاوة تعمل الآن · '+$('reciter').selectedOptions[0].text});
 $('audio').addEventListener('ended',async()=>{
  if(!playing)return;ayahIndex++;
  if(ayahIndex>=ayahs.length){
-  if(page>=603){playing=false;$('status').textContent='اكتملت تلاوة القرآن الكريم.';return}
+  if(page>=(viewMode==='single'?604:603)){playing=false;$('status').textContent='اكتملت تلاوة القرآن الكريم.';return}
   showPage(page+pageStep());await new Promise(r=>setTimeout(r,250));if(!ayahs.length)await loadAyahs(page);ayahIndex=0;
  }
  if(playing)playCurrent();
@@ -214,7 +216,7 @@ $('viewMode').onchange=e=>{const oldPage=page;viewMode=e.target.value;playing=fa
 $('pageNo').onchange=()=>{playing=false;$('audio').pause();showPage($('pageNo').value)};
 $('play').onclick=()=>{if(!playing){playing=true;playCurrent()}};
 $('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة'};
-function updateTransform(){$('book').style.setProperty('--zoom',zoom);$('book').style.setProperty('--tilt',tilt+'deg');$('zoom').value=zoom}
+function updateTransform(){const b=$('book');b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom}
 $('zoom').oninput=e=>{zoom=Number(e.target.value);updateTransform()};
 $('zoomIn').onclick=()=>{zoom=Math.min(2.4,zoom+.1);updateTransform()};
 $('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.1);updateTransform()};
@@ -223,20 +225,20 @@ $('tiltDown').onclick=()=>{tilt=Math.min(12,tilt+2);updateTransform()};
 $('stage').addEventListener('wheel',e=>{if(!$('reader').contains(e.target))return;e.preventDefault();zoom=Math.max(.7,Math.min(2.4,zoom+(e.deltaY<0?.08:-.08)));updateTransform()},{passive:false});
 function finishTurn(commit){
  if(!drag)return;const d=drag;drag=null;turning=true;const sheet=d.sheet;
- sheet.style.transition='transform .28s ease';
+ sheet.style.transition='transform .42s cubic-bezier(.22,.75,.2,1),-webkit-transform .42s cubic-bezier(.22,.75,.2,1)';
  if(commit){sheet.style.transform=d.dir==='next'?'rotateY(180deg)':'rotateY(-180deg)';}
  else sheet.style.transform='rotateY(0deg)';
- setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?pageStep():-pageStep()))}turning=false},300);
+ setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?pageStep():-pageStep()))}turning=false},440);
 }
 function beginTurn(e){
  if(turning||drag||pinchActive)return;
  const rect=$('book').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,edge=Math.max(30,Math.min(82,rect.width*.10));
  if(x<0||x>rect.width||y<0||y>rect.height)return;
- let dir=null;if(viewMode==='single'){if(x>rect.width-edge&&page<604)dir='next';else if(x<edge&&page>1)dir='prev'}else{if(x<edge&&page<603)dir='next';else if(x>rect.width-edge&&page>1)dir='prev'}if(!dir)return;
+ let dir=null;if(x<edge&&page>1)dir='prev';else if(x>rect.width-edge&&page<(viewMode==='single'?604:603))dir='next';if(!dir)return;
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
  const front=document.createElement('div');front.className='turn-face front';const back=document.createElement('div');back.className='turn-face back';
  const fi=document.createElement('img'),bi=document.createElement('img');
- fi.src=dir==='next'?pageURL(page+(viewMode==='single'?0:1)):pageURL(page);bi.src=dir==='next'?pageURL(page+pageStep()):pageURL(page-1);
+ fi.src=dir==='next'?pageURL(viewMode==='single'?page:page+1):pageURL(viewMode==='single'?page:page+1);bi.src=dir==='next'?pageURL(page+pageStep()):pageURL(page-pageStep());
  front.appendChild(fi);back.appendChild(bi);sheet.append(front,back);$('book').appendChild(sheet);
  drag={x:e.clientX,y:e.clientY,dir,sheet,id:e.pointerId,moved:false};$('stage').classList.add('is-dragging');
  try{$('stage').setPointerCapture(e.pointerId)}catch(_){}
@@ -254,7 +256,7 @@ $('stage').addEventListener('pointermove',e=>{
 });
 $('stage').addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- const valid=viewMode==='single'?(drag.dir==='next'?dx<-35&&Math.abs(dx)>Math.abs(dy)*.8:dx>35&&Math.abs(dx)>Math.abs(dy)*.8):(drag.dir==='next'?dx>35&&Math.abs(dx)>Math.abs(dy)*.8:dx<-35&&Math.abs(dx)>Math.abs(dy)*.8);
+ const threshold=Math.max(28,rect.width*.16);const valid=drag.dir==='next'?dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75;
  finishTurn(valid);
 });
 $('stage').addEventListener('pointercancel',()=>finishTurn(false));
