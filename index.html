@@ -233,6 +233,15 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
  html.mobile-device #reader>.audio-panel .audio-settings{display:none}
 }
 
+
+/* Stable gesture arbitration: one pointer pans while zoomed; pinch zoom uses Pointer Events */
+#stage{touch-action:none;-webkit-user-select:none;user-select:none}
+#stage .page,#stage .svg-layer,#stage .svg-layer svg{touch-action:none}
+#book.is-zoomed{transition:none!important}
+#stage.is-panning #book{transition:none!important;cursor:grabbing}
+#stage .svg-layer path.ayahPolygon{pointer-events:all;cursor:pointer;touch-action:none}
+#stage .page img{pointer-events:none;-webkit-user-drag:none;user-select:none}
+
 </style>
 </head>
 <body>
@@ -259,7 +268,7 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=((document.documentElement.classList.contains('mobile-device')||matchMedia('(max-width: 600px)').matches)?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
+let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,activePointers=new Map(),gesture=null,pinchState=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=((document.documentElement.classList.contains('mobile-device')||matchMedia('(max-width: 600px)').matches)?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
 let savedReading={page:1,viewMode:viewMode};
 try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=savedReading.viewMode}catch(_){}
 function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stringify({page:page,viewMode:viewMode,savedAt:Date.now()}))}catch(_){}}
@@ -416,7 +425,8 @@ $('audio').addEventListener('error',()=>{
 $('audio').addEventListener('playing',()=>{if(currentAyah)highlightAyah(currentAyah);$('status').textContent='التلاوة تعمل الآن · '+$('reciter').selectedOptions[0].text});
 
 $('stage').addEventListener('click',async e=>{
- const path=e.target&&e.target.closest?e.target.closest('path.ayahPolygon'):null;
+ const eventPath=typeof e.composedPath==='function'?e.composedPath():[];
+ const path=eventPath.find(node=>node&&node.matches&&node.matches('path.ayahPolygon'))||(e.target&&e.target.closest?e.target.closest('path.ayahPolygon'):null);
  if(!path)return;
  const layer=path.closest('.svg-layer');
  if(!layer||!layer.dataset.page)return;
@@ -426,13 +436,10 @@ $('stage').addEventListener('click',async e=>{
  $('status').textContent='جارٍ تجهيز الآية المختارة…';
  try{
   let list;
-  if(viewMode==='spread'){
-   const base=normalizePage(pageNo),nums=[base,Math.min(604,base+1)];
-   const pair=await Promise.all(nums.map(fetchPage));
-   list=pair.flat().sort((a,b)=>a.number-b.number);
-  }else list=await fetchPage(pageNo);
+  list=await fetchPage(pageNo);
   if(token!==ayahClickToken)return;
-  const idx=list.findIndex(a=>Number(a.number)===globalNo);
+  const pathSurah=Number(path.getAttribute('surah')),pathAyah=Number(path.getAttribute('ayah'));
+  const idx=list.findIndex(a=>(globalNo>0&&Number(a.number)===globalNo)||(pathSurah>0&&pathAyah>0&&Number(a.surah.number)===pathSurah&&Number(a.numberInSurah)===pathAyah));
   if(idx<0){$('status').textContent='تعذر تحديد بيانات هذه الآية. حاول مرة أخرى.';return}
   ayahs=list;ayahIndex=idx;repeatDone=0;playing=true;$('audio').pause();
   const a=ayahs[ayahIndex];currentAyah=a;highlightAyah(a);
@@ -461,67 +468,117 @@ $('viewMode').onchange=e=>{const oldPage=page;viewMode=e.target.value;playing=fa
 $('pageNo').onchange=()=>{playing=false;$('audio').pause();showPage($('pageNo').value)};
 $('play').onclick=()=>{if(playing)return;if(!ayahs.length){$('status').textContent='انتظر اكتمال تحميل بيانات الصفحة ثم اضغط تشغيل مرة أخرى.';return}repeatDone=0;playing=true;playCurrent()};
 $('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة';$('audioAyahLabel').textContent='التلاوة متوقفة';};
-function updateTransform(){const b=$('book');b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='translate3d('+panX+'px,'+panY+'px,0) rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom}
+function updateTransform(){const b=$('book');if(zoom<=1.01){zoom=Math.max(.7,zoom);panX=0;panY=0}clampPan();b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='translate3d('+panX+'px,'+panY+'px,0) rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom;b.classList.toggle('is-zoomed',zoom>1.02)}
 $('zoom').oninput=e=>{zoom=Number(e.target.value);updateTransform()};
 $('zoomIn').onclick=()=>{zoom=Math.min(2.4,zoom+.1);updateTransform()};
 $('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.1);updateTransform()};
 $('tiltUp').onclick=()=>{tilt=Math.max(-22,tilt-2);updateTransform()};
 $('tiltDown').onclick=()=>{tilt=Math.min(12,tilt+2);updateTransform()};
 $('stage').addEventListener('wheel',e=>{if(!$('reader').contains(e.target))return;e.preventDefault();zoom=Math.max(.7,Math.min(2.4,zoom+(e.deltaY<0?.08:-.08)));updateTransform()},{passive:false});
-function finishTurn(commit){
- if(!drag)return;const d=drag;drag=null;turning=true;const sheet=d.sheet;
- sheet.style.transition='transform .42s cubic-bezier(.22,.75,.2,1),-webkit-transform .42s cubic-bezier(.22,.75,.2,1)';
- if(commit){sheet.style.transform=d.dir==='next'?'rotateY(180deg)':'rotateY(-180deg)';}
- else sheet.style.transform='rotateY(0deg)';
- setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?pageStep():-pageStep()))}turning=false},440);
-}
-function beginTurn(e){
- if(turning||drag||pinchActive)return;
- const rect=$('book').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,edge=Math.max(30,Math.min(82,rect.width*.10));
- if(x<0||x>rect.width||y<0||y>rect.height)return;
- let dir=null;if(viewMode==='single'){if(x>rect.width-edge&&page<604)dir='next';else if(x<edge&&page>1)dir='prev'}else{if(x<edge&&page<603)dir='next';else if(x>rect.width-edge&&page>1)dir='prev'}if(!dir)return;
+function createTurn(dir){
+ if(turning||drag)return null;
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
- const front=document.createElement('div');front.className='turn-face front';const back=document.createElement('div');back.className='turn-face back';
+ const front=document.createElement('div');front.className='turn-face front';
+ const back=document.createElement('div');back.className='turn-face back';
  const fi=document.createElement('img'),bi=document.createElement('img');
- fi.src=pageURL(dir==='next'?(viewMode==='single'?page:page+1):page);bi.src=pageURL(dir==='next'?page+pageStep():page-pageStep());
+ fi.draggable=false;bi.draggable=false;
+ fi.src=pageURL(dir==='next'?(viewMode==='single'?page:page+1):page);
+ bi.src=pageURL(dir==='next'?page+pageStep():page-pageStep());
  front.appendChild(fi);back.appendChild(bi);sheet.append(front,back);$('book').appendChild(sheet);
- drag={x:e.clientX,y:e.clientY,dir,sheet,id:e.pointerId,moved:false};$('stage').classList.add('is-dragging');
- try{$('stage').setPointerCapture(e.pointerId)}catch(_){}
+ drag={x:gesture.startX,y:gesture.startY,dir,sheet,id:gesture.pointerId,moved:true};
+ $('stage').classList.add('is-dragging');
+ return drag;
 }
-$('stage').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;beginTurn(e)});
-$('stage').addEventListener('touchstart',e=>{
- if(e.touches.length===2){
-  pinchActive=true;panActive=false;drag=null;$('stage').classList.remove('is-dragging');
-  const a=e.touches[0],b=e.touches[1];pinchStart=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));pinchZoom=zoom;
-  const stageRect=$('stage').getBoundingClientRect();pinchMidX=(a.clientX+b.clientX)/2-(stageRect.left+stageRect.width/2);pinchMidY=(a.clientY+b.clientY)/2-(stageRect.top+stageRect.height/2);pinchPanX=panX;pinchPanY=panY;
- }else if(e.touches.length===1&&zoom>1.01){
-  drag=null;$('stage').classList.remove('is-dragging');panActive=true;panLastX=e.touches[0].clientX;panLastY=e.touches[0].clientY;
+function finishTurn(commit){
+ if(!drag)return;
+ const d=drag;drag=null;turning=true;const sheet=d.sheet;
+ sheet.style.transition='transform .42s cubic-bezier(.22,.75,.2,1),-webkit-transform .42s cubic-bezier(.22,.75,.2,1)';
+ if(commit)sheet.style.transform=d.dir==='next'?'rotateY(180deg)':'rotateY(-180deg)';
+ else sheet.style.transform='rotateY(0deg)';
+ setTimeout(()=>{
+  sheet.remove();$('stage').classList.remove('is-dragging');
+  if(commit){panX=0;panY=0;updateTransform();showPage(page+(d.dir==='next'?pageStep():-pageStep()))}
+  turning=false;
+ },440);
+}
+function clampPan(){
+ const b=$('book'),maxX=Math.max(0,b.offsetWidth*(zoom-1)*.5),maxY=Math.max(0,b.offsetHeight*(zoom-1)*.5);
+ panX=Math.max(-maxX,Math.min(maxX,panX));panY=Math.max(-maxY,Math.min(maxY,panY));
+}
+function startPinch(){
+ if(activePointers.size<2)return;
+ const pts=Array.from(activePointers.values()).slice(0,2);
+ const stageRect=$('stage').getBoundingClientRect();
+ const midX=(pts[0].x+pts[1].x)/2-(stageRect.left+stageRect.width/2);
+ const midY=(pts[0].y+pts[1].y)/2-(stageRect.top+stageRect.height/2);
+ pinchState={distance:Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),zoom:zoom,midX,midY,panX,panY};
+ gesture={kind:'pinch'};
+ drag=null;$('stage').classList.remove('is-dragging','is-panning');
+}
+function handlePointerDown(e){
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+ if(activePointers.size>=2){startPinch();return}
+ if(turning)return;
+ gesture={kind:zoom>1.02?'pan':'page',pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY};
+ if(gesture.kind==='pan')$('stage').classList.add('is-panning');
+}
+function handlePointerMove(e){
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+ if(activePointers.size>=2){
+  if(!pinchState)startPinch();
+  if(!pinchState)return;
+  const pts=Array.from(activePointers.values()).slice(0,2),stageRect=$('stage').getBoundingClientRect();
+  const dist=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+  const midX=(pts[0].x+pts[1].x)/2-(stageRect.left+stageRect.width/2);
+  const midY=(pts[0].y+pts[1].y)/2-(stageRect.top+stageRect.height/2);
+  const nextZoom=Math.max(.7,Math.min(2.4,pinchState.zoom*dist/pinchState.distance)),ratio=nextZoom/pinchState.zoom;
+  zoom=nextZoom;panX=midX-(pinchState.midX-pinchState.panX)*ratio;panY=midY-(pinchState.midY-pinchState.panY)*ratio;
+  updateTransform();return;
  }
-},{passive:true});
-$('stage').addEventListener('touchmove',e=>{
- if(pinchActive&&e.touches.length===2){
-  e.preventDefault();const a=e.touches[0],b=e.touches[1],dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),stageRect=$('stage').getBoundingClientRect(),midX=(a.clientX+b.clientX)/2-(stageRect.left+stageRect.width/2),midY=(a.clientY+b.clientY)/2-(stageRect.top+stageRect.height/2);
-  const nextZoom=Math.max(.7,Math.min(3.2,pinchZoom*dist/pinchStart)),ratio=nextZoom/pinchZoom;
-  panX=midX-(pinchMidX-pinchPanX)*ratio;panY=midY-(pinchMidY-pinchPanY)*ratio;zoom=nextZoom;updateTransform();
- }else if(panActive&&e.touches.length===1&&zoom>1.01){
-  e.preventDefault();const t=e.touches[0],dx=t.clientX-panLastX,dy=t.clientY-panLastY;panX+=dx;panY+=dy;panLastX=t.clientX;panLastY=t.clientY;updateTransform();
+ if(!gesture||gesture.pointerId!==e.pointerId)return;
+ const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;
+ if(gesture.kind==='pan'){
+  panX+=e.clientX-gesture.lastX;panY+=e.clientY-gesture.lastY;
+  gesture.lastX=e.clientX;gesture.lastY=e.clientY;updateTransform();return;
  }
-},{passive:false});
-$('stage').addEventListener('touchend',e=>{if(e.touches.length<2)pinchActive=false;if(e.touches.length===0)panActive=false;else if(e.touches.length===1&&zoom>1.01){panActive=true;panLastX=e.touches[0].clientX;panLastY=e.touches[0].clientY}},{passive:true});
-$('stage').addEventListener('touchcancel',()=>{pinchActive=false;panActive=false},{passive:true});
-$('stage').addEventListener('pointermove',e=>{
- if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
- const rect=$('book').getBoundingClientRect(),progress=Math.max(0,Math.min(1,Math.abs(dx)/(rect.width*.42)));
- const angle=(drag.dir==='next'?1:-1)*progress*155;drag.sheet.style.transform='rotateY('+angle+'deg)';drag.moved=true;
-});
-$('stage').addEventListener('pointerup',e=>{
- if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- const rect=$('book').getBoundingClientRect(),threshold=Math.max(28,rect.width*.16);const valid=viewMode==='single'?(drag.dir==='next'?dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75):(drag.dir==='next'?dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75);
- finishTurn(valid);
-});
-$('stage').addEventListener('pointercancel',()=>finishTurn(false));
-$('stage').addEventListener('lostpointercapture',()=>{if(drag)finishTurn(false)});
+ if(gesture.kind!=='page')return;
+ if(Math.abs(dy)>Math.abs(dx)*1.15&&Math.abs(dy)>14){gesture.kind='cancelled';return}
+ if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.1)return;
+ const dir=viewMode==='single'?(dx<0?'next':'prev'):(dx>0?'next':'prev');
+ if((dir==='next'&&page>=(viewMode==='single'?604:603))||(dir==='prev'&&page<=1)){gesture.kind='cancelled';return}
+ gesture.kind='turn';gesture.dir=dir;createTurn(dir);
+ if(drag){
+  const rect=$('book').getBoundingClientRect(),progress=Math.max(0,Math.min(1,Math.abs(dx)/(rect.width*.42)));
+  drag.sheet.style.transform='rotateY('+((dir==='next'?1:-1)*progress*155)+'deg)';
+ }
+}
+function handlePointerUp(e){
+ if(activePointers.has(e.pointerId))activePointers.delete(e.pointerId);
+ if(gesture&&gesture.kind==='turn'&&drag&&drag.id===gesture.pointerId){
+  const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY,rect=$('book').getBoundingClientRect();
+  const threshold=Math.max(34,rect.width*.13);
+  const valid=Math.abs(dx)>threshold&&Math.abs(dx)>Math.abs(dy)*.85&&((viewMode==='single'&&((gesture.dir==='next'&&dx<0)||(gesture.dir==='prev'&&dx>0)))||(viewMode==='spread'&&((gesture.dir==='next'&&dx>0)||(gesture.dir==='prev'&&dx<0))));
+  finishTurn(valid);
+ }
+ if(activePointers.size===0){
+  gesture=null;pinchState=null;$('stage').classList.remove('is-panning');
+  if(zoom<=1.01){panX=0;panY=0;updateTransform()}
+ }else if(activePointers.size===1){
+  /* A finger remaining after a pinch must not accidentally turn a page. */
+  gesture={kind:'ignore'};
+  pinchState=null;
+ }
+}
+function handlePointerCancel(e){
+ activePointers.delete(e.pointerId);if(drag)finishTurn(false);
+ gesture=null;pinchState=null;activePointers.clear();$('stage').classList.remove('is-panning');
+}
+$('stage').addEventListener('pointerdown',handlePointerDown,{passive:true});
+window.addEventListener('pointermove',handlePointerMove,{passive:true});
+window.addEventListener('pointerup',handlePointerUp,{passive:true});
+window.addEventListener('pointercancel',handlePointerCancel,{passive:true});
 const fmt=t=>{if(!Number.isFinite(t))return '00:00';const m=Math.floor(t/60),sec=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')};
 $('audio').addEventListener('loadedmetadata',()=>{$('audioClock').textContent='00:00 / '+fmt($('audio').duration)});$('audio').volume=.8;$('audio').playbackRate=1;$('playbackRate').onchange=e=>{$('audio').playbackRate=Number(e.target.value)||1};$('volume').oninput=e=>{const v=Number(e.target.value);$('audio').volume=v;$('volumeValue').textContent=Math.round(v*100)+'%'};$('fullscreenBtn').onclick=()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(document.exitFullscreen)document.exitFullscreen().catch(()=>{})};
 $('audio').addEventListener('timeupdate',()=>{
