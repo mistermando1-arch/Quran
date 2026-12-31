@@ -10,12 +10,43 @@
 - تصميم متجاوب للهواتف والأجهزة اللوحية والحواسيب.
 
 ## القراء والتلاوة
-- مشاري العفاسي — Alafasy_128kbps
-- عبد الباسط عبد الصمد — Abdul_Basit_Murattal_192kbps
-- محمود خليل الحصري — Husary_128kbps
-- محمد صديق المنشاوي — Minshawy_Murattal_128kbps
-- ماهر المعيقلي — MaherAlMuaiqly128kbps
-- عبد الرحمن السديس — Sudais_128kbps
+تضم القائمة 36 خياراً من مكتبة EveryAyah، بما فيها الروايات/الأداءات المتعددة لبعض القراء:
+- مشاري راشد العفاسي — `Alafasy_128kbps`
+- عبد الباسط عبد الصمد (مرتل) — `Abdul_Basit_Murattal_192kbps`
+- عبد الباسط عبد الصمد (مجود) — `Abdul_Basit_Mujawwad_128kbps`
+- محمود خليل الحصري — `Husary_128kbps`
+- الحصري (مجود) — `Husary_128kbps_Mujawwad`
+- الحصري (معلم) — `Husary_Muallim_128kbps`
+- محمد صديق المنشاوي (مرتل) — `Minshawy_Murattal_128kbps`
+- المنشاوي (مجود) — `Minshawy_Mujawwad_192kbps`
+- ماهر المعيقلي — `MaherAlMuaiqly128kbps`
+- عبد الرحمن السديس — `Sudais_128kbps`
+- سعود الشريم — `Shuraim_128kbps`
+- علي بن عبد الرحمن الحذيفي — `Hudhaify_128kbps`
+- سعد الغامدي — `Ghamadi_40kbps`
+- أبو بكر الشاطري — `Abu_Bakr_Ash-Shaatree_128kbps`
+- أحمد بن علي العجمي — `Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net`
+- هاني الرفاعي — `Hani_Rifai_192kbps`
+- عبد الله عواد الجهني — `Abdullaah_3awwaad_Al-Juhaynee_128kbps`
+- فارس عباد — `Fares_Abbad_64kbps`
+- علي جابر — `Ali_Jaber_64kbps`
+- أيمن سويد — `Ayman_Sowaid_64kbps`
+- أكرم العلاقمي — `Akram_AlAlaqimy_128kbps`
+- علي حجاج السويسي — `Ali_Hajjaj_AlSuesy_128kbps`
+- أحمد نعينع — `Ahmed_Neana_128kbps`
+- محمد أيوب — `Muhammad_Ayyoub_128kbps`
+- محمد جبريل — `Muhammad_Jibreel_128kbps`
+- مصطفى إسماعيل — `Mostafa_Ismail_128kbps`
+- محمود علي البنا — `Mahmoud_Ali_Al_Banna_128kbps`
+- ناصر القطامي — `Nasser_Alqatami_128kbps`
+- ياسر الدوسري — `Yasser_Ad-Dussary_128kbps`
+- صلاح البدير — `Salah_Al_Budair_128kbps`
+- سعد الغامدي (64) — `Saad_Al-Ghamdi_64kbps`
+- بندر بليلة — `Bandar_Baleela_128kbps`
+- خليفة الطنيجي — `Khalifa_Al_Tunaiji_64kbps`
+- سهل ياسين — `Sahl_Yasin_128kbps`
+- عبد الله المطرود — `Abdullah_Matroud_128kbps`
+- إبراهيم الأخضر — `Ibrahim_Akhdar_32kbps`
 
 تُحمّل بيانات الآيات من AlQuran Cloud وتُحمّل ملفات الصوت آيةً آيةً من EveryAyah. يستمر التشغيل بالتتابع عبر صفحات المصحف. يتطلب الصوت اتصالاً بالإنترنت؛ جودة الاتصال وتوفر خوادم الصوت الخارجية يؤثران على التشغيل.
 
