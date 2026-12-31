@@ -593,7 +593,7 @@ function handlePointerMove(e){
  if(gesture.kind!=='page')return;
  if(Math.abs(dy)>Math.abs(dx)*1.15&&Math.abs(dy)>14){gesture.kind='cancelled';return}
  if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.1)return;
- const dir=viewMode==='single'?(dx<0?'next':'prev'):(dx>0?'next':'prev');
+ const dir=viewMode==='single'?(dx>0?'next':'prev'):(dx>0?'next':'prev');
  if((dir==='next'&&page>=(viewMode==='single'?604:603))||(dir==='prev'&&page<=1)){gesture.kind='cancelled';return}
  gesture.kind='turn';gesture.dir=dir;createTurn(dir);
  if(drag){
@@ -606,7 +606,7 @@ function handlePointerUp(e){
  if(gesture&&gesture.kind==='turn'&&drag&&drag.id===gesture.pointerId){
   const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY,rect=$('book').getBoundingClientRect();
   const threshold=Math.max(34,rect.width*.13);
-  const valid=Math.abs(dx)>threshold&&Math.abs(dx)>Math.abs(dy)*.85&&((viewMode==='single'&&((gesture.dir==='next'&&dx<0)||(gesture.dir==='prev'&&dx>0)))||(viewMode==='spread'&&((gesture.dir==='next'&&dx>0)||(gesture.dir==='prev'&&dx<0))));
+  const valid=Math.abs(dx)>threshold&&Math.abs(dx)>Math.abs(dy)*.85&&((viewMode==='single'&&((gesture.dir==='next'&&dx>0)||(gesture.dir==='prev'&&dx<0)))||(viewMode==='spread'&&((gesture.dir==='next'&&dx>0)||(gesture.dir==='prev'&&dx<0))));
   finishTurn(valid);
  }
  if(activePointers.size===0){
