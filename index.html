@@ -60,7 +60,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 <button id="coverBtn" class="small" title="الغلاف">الغلاف</button><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
 <button id="prevPage">❮</button><button id="nextPage">❯</button>
 <select id="reciter" aria-label="القارئ"><option value="Alafasy_128kbps">مشاري العفاسي</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد</option><option value="Husary_128kbps">محمود خليل الحصري</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي</option><option value="MaherAlMuaiqly128kbps">ماهر المعيقلي</option><option value="Abdurrahmaan_As-Sudais_192kbps">عبد الرحمن السديس</option></select>
-<button id="play">▶ تلاوة</button><button id="pause">إيقاف</button>
+<button id="play">▶ تلاوة</button><button id="pause">إيقاف</button><button id="downloadSurah">حفظ السورة</button>
 <div class="zoom-controls"><button id="zoomOut">−</button><input id="zoom" type="range" min="0.85" max="2.2" step="0.05" value="1"><button id="zoomIn">+</button><button id="tiltDown">إمالة −</button><button id="tiltUp">إمالة +</button></div></div></header>
 <div class="book-stage" id="stage"><div class="book" id="book">
 <div class="page left" id="leftPage"><img id="leftImg" alt="صفحة المصحف اليسرى" loading="eager"><div class="svg-layer" id="leftSvg"></div></div>
@@ -108,6 +108,31 @@ async function playCurrent(){
  try{await audio.play();highlightAyah(a);$('status').textContent='تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent='تعذر تشغيل الصوت. تحقق من الاتصال أو جرّب قارئاً آخر.'}
 }
+
+$('downloadSurah').onclick=async()=>{
+ const reciter=$('reciter').value;const surahNo=(currentAyah&&currentAyah.surah.number)||(ayahs[0]&&ayahs[0].surah.number);
+ if(!surahNo){$('status').textContent='انتقل إلى صفحة السورة المطلوبة أولاً.';return}
+ const btn=$('downloadSurah');btn.disabled=true;const old=btn.textContent;btn.textContent='جارٍ الحفظ…';
+ try{
+  const response=await fetch('https://api.alquran.cloud/v1/surah/'+surahNo);
+  if(!response.ok)throw Error('تعذر جلب بيانات السورة');
+  const data=await response.json();const list=data.data.ayahs;
+  let done=0;
+  for(let i=0;i<list.length;i+=4){
+   const batch=list.slice(i,i+4);
+   await Promise.all(batch.map(async a=>{
+    const url='https://everyayah.com/data/'+reciter+'/'+String(surahNo).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3';
+    const r=await fetch(url,{mode:'no-cors',cache:'reload'});
+    if(r.type!=='opaque'&&!r.ok)throw Error('ملف صوت غير متاح');
+    done++;
+   }));
+   btn.textContent='حفظ '+done+'/'+list.length;
+   $('status').textContent='حفظ صوت السورة '+surahNo+' دون اتصال: '+done+' من '+list.length;
+  }
+  $('status').textContent='اكتمل حفظ السورة '+surahNo+' للقارئ '+$('reciter').selectedOptions[0].text+'؛ يمكنك تشغيلها دون إنترنت بعد اكتمال التخزين.';
+ }catch(e){$('status').textContent='تعذر حفظ السورة كاملة. تحقق من الاتصال أو مساحة التخزين.'}
+ finally{btn.disabled=false;btn.textContent=old}
+};
 $('audio').addEventListener('error',()=>{if(playing){playing=false;$('status').textContent='تعذر تحميل ملف التلاوة لهذا القارئ؛ جرّب قارئاً آخر.'}});
 $('audio').addEventListener('ended',async()=>{
  if(!playing)return;ayahIndex++;
