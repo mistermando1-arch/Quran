@@ -306,7 +306,7 @@ html.mobile-device #reader>header .brand{display:none!important}
 <div class="book-stage" id="stage"><div class="wooden-stand" aria-hidden="true"><div class="stand-top"></div><div class="stand-leg left"></div><div class="stand-leg right"></div></div><div class="book" id="book">
 <div class="page left" id="leftPage"><img id="leftImg" alt="صفحة المصحف اليسرى" loading="eager"><div class="svg-layer" id="leftSvg"></div></div>
 <div class="page right" id="rightPage"><img id="rightImg" alt="صفحة المصحف اليمنى" loading="eager"><div class="svg-layer" id="rightSvg"></div></div><div class="spine"></div></div></div>
-<div class="audio-panel" dir="rtl"><div class="audio-meta"><span id="audioAyahLabel">جاهز للتلاوة</span><span id="audioClock">00:00 / 00:00</span></div><input id="audioSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="تقدم صوت الآية"><div class="audio-track-note">مؤشر مستقل لتقدم صوت الآية الحالية</div><div class="audio-settings"><label>سرعة التلاوة <select id="playbackRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>عادي 1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label><label>مستوى الصوت <input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label><span id="volumeValue">80%</span><label class="repeat-setting">تكرار الآية <select id="audioRepeat" aria-label="عدد مرات تكرار الآية"><option value="1">مرة واحدة</option><option value="2">مرتان</option><option value="3" selected>3 مرات</option><option value="5">5 مرات</option><option value="10">10 مرات</option><option value="0">مستمر</option></select></label></div></div><div class="status" id="status">صفحة 1 و2 · اسحب من طرف الصفحة للتقليب</div>
+<div class="audio-panel" dir="rtl"><div class="audio-meta"><span id="audioAyahLabel">جاهز للتلاوة</span><span id="audioClock">00:00 / 00:00</span></div><input id="audioSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="تقدم صوت الآية"><div class="audio-track-note">مؤشر مستقل لتقدم صوت الآية الحالية</div><div class="audio-settings"><label>سرعة التلاوة <select id="playbackRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>عادي 1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label><label>مستوى الصوت <input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></label><span id="volumeValue">80%</span><label class="repeat-setting">تكرار الآية <select id="audioRepeat" aria-label="عدد مرات تكرار الآية"><option value="1" selected>مرة واحدة</option><option value="2">مرتان</option><option value="3">3 مرات</option><option value="5">5 مرات</option><option value="10">10 مرات</option><option value="0">مستمر</option></select></label></div></div><div class="status" id="status">صفحة 1 و2 · اسحب من طرف الصفحة للتقليب</div>
 <div class="hint">اسحب طرف الصفحة باتجاه المنتصف لقلبها · استخدم عجلة الماوس للتقريب أو اللمس بإصبعين</div>
 <div class="footer">فكرة وإعداد أبو يزن</div></section>
 <div id="installHelp" class="install-help" role="dialog" aria-modal="true" aria-labelledby="installTitle"><div class="install-help-card"><h2 id="installTitle">تثبيت مصحف أبو يزن</h2><div id="installInstructions">يمكنك إضافة المصحف إلى الشاشة الرئيسية للوصول إليه مثل التطبيقات.</div><button id="installConfirm" type="button">حسناً</button></div></div>
@@ -315,7 +315,7 @@ html.mobile-device #reader>header .brand{display:none!important}
 (()=>{
 const $=id=>document.getElementById(id);
 const isTouchPhone=document.documentElement.classList.contains('mobile-device')||((navigator.maxTouchPoints||0)>0&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<=700)||matchMedia('(max-width: 600px)').matches;
-let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,activePointers=new Map(),gesture=null,pinchState=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=(isTouchPhone?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
+let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,activePointers=new Map(),gesture=null,pinchState=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,highlightToken=0,viewMode=(isTouchPhone?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
 let savedReading={page:1,viewMode:viewMode};
 try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=isTouchPhone?'single':savedReading.viewMode;if(isTouchPhone)savedReading.viewMode='single'}catch(_){if(isTouchPhone)viewMode='single'}
 function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stringify({page:page,viewMode:viewMode,savedAt:Date.now()}))}catch(_){}}
@@ -365,48 +365,40 @@ function audioFallbackURL(a){
 }
 function highlightAyah(a){
  currentAyah=a;
+ const token=++highlightToken;
  document.querySelectorAll('.svg-layer path.ayahPolygon.active').forEach(el=>{
   el.classList.remove('active');
-  el.style.removeProperty('fill');
-  el.style.removeProperty('fill-opacity');
-  el.style.removeProperty('stroke');
-  el.style.removeProperty('stroke-opacity');
-  el.style.removeProperty('stroke-width');
-  el.style.removeProperty('filter');
+  ['fill','fill-opacity','stroke','stroke-opacity','stroke-width','filter'].forEach(k=>el.style.removeProperty(k));
  });
  const reciter=$('reciter'),label=reciter&&reciter.selectedOptions&&reciter.selectedOptions[0]?reciter.selectedOptions[0].text:'';
  $('audioAyahLabel').textContent='سورة '+a.surah.name+' · الآية '+a.numberInSurah+(label?' · '+label:'');
- const pageNo=Number(a.page);
- const boxes=[$('rightSvg'),$('leftSvg')].filter(box=>box&&Number(box.dataset.page)===pageNo&&box.querySelector('svg'));
- let hit=null;
- for(const box of boxes){
-  const svg=box.querySelector('svg');
-  const paths=svg.querySelectorAll('path.ayahPolygon');
-  const surahNo=Number(a.surah.number),ayahNo=Number(a.numberInSurah),globalNo=Number(a.number);
-  hit=Array.from(paths).find(el=>Number(el.getAttribute('surah'))===surahNo&&Number(el.getAttribute('ayah'))===ayahNo);
-  if(!hit&&Number.isFinite(globalNo))hit=Array.from(paths).find(el=>el.id==='verse-'+globalNo);
-  if(!hit)hit=Array.from(paths).find(el=>{
-   const n=(el.getAttribute('number')||'').replace(/\D/g,'');
-   return n===String(surahNo).padStart(3,'0')+String(ayahNo).padStart(3,'0');
-  });
-  if(hit)break;
+ const pageNo=Number(a.page),surahNo=Number(a.surah.number),ayahNo=Number(a.numberInSurah),globalNo=Number(a.number);
+ const locate=()=>{
+  if(token!==highlightToken)return true;
+  const boxes=Array.from(document.querySelectorAll('.svg-layer')).filter(box=>Number(box.dataset.page)===pageNo&&box.querySelector('svg'));
+  let hit=null;
+  for(const box of boxes){
+   const paths=Array.from(box.querySelectorAll('path.ayahPolygon'));
+   hit=paths.find(el=>Number(el.getAttribute('surah'))===surahNo&&Number(el.getAttribute('ayah'))===ayahNo);
+   if(!hit&&Number.isFinite(globalNo))hit=paths.find(el=>el.id==='verse-'+globalNo);
+   if(!hit)hit=paths.find(el=>(el.getAttribute('number')||'').replace(/\D/g,'')===String(surahNo).padStart(3,'0')+String(ayahNo).padStart(3,'0'));
+   if(hit)break;
+  }
+  if(!hit)return false;
+  hit.classList.add('active');
+  hit.style.setProperty('fill','#ffd45f','important');
+  hit.style.setProperty('fill-opacity','0.42','important');
+  hit.style.setProperty('stroke','#9b6412','important');
+  hit.style.setProperty('stroke-opacity','0.8','important');
+  hit.style.setProperty('stroke-width','1.6','important');
+  hit.style.setProperty('filter','drop-shadow(0 0 3px #d5a63a)','important');
+  return true;
+ };
+ if(!locate()){
+  let attempts=0;
+  const retry=()=>{if(token!==highlightToken||attempts++>=30)return;if(!locate())setTimeout(retry,100)};
+  setTimeout(retry,80);
  }
- if(!hit){
-  $('status').textContent='التلاوة مستمرة؛ لم تجهز خريطة موضع الآية بعد.';
-  return false;
- }
- hit.classList.add('active');
- hit.setAttribute('fill','#e5bc59');
- hit.setAttribute('fill-opacity','0.28');
- hit.setAttribute('stroke','#a87822');
- hit.setAttribute('stroke-opacity','0.45');
- hit.setAttribute('stroke-width','1.1');
- hit.style.setProperty('fill','#e5bc59','important');
- hit.style.setProperty('fill-opacity','0.28','important');
- hit.style.setProperty('stroke','#a87822','important');
- hit.style.setProperty('stroke-opacity','0.45','important');
- hit.style.setProperty('stroke-width','1.1','important');
- hit.style.setProperty('filter','none','important');
  return true;
 }
 async function playCurrent(){
@@ -415,7 +407,7 @@ async function playCurrent(){
  let a=ayahs[ayahIndex];if(!a){playing=false;return}
  const targetPage=normalizePage(a.page);
  if(targetPage!==page){await showPage(targetPage);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
- const audio=$('audio');audio.dataset.fallbackTried='0';audio.dataset.ayahNumber=String(a.number);audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);
+ const audio=$('audio');audio.dataset.fallbackTried='0';audio.dataset.ayahNumber=String(a.number);audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);highlightAyah(a);
  try{await audio.play();highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent='تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent=e&&e.name==='NotAllowedError'?'المتصفح منع تشغيل الصوت. اضغط زر التلاوة مرة أخرى، وتأكد أن الهاتف ليس على الوضع الصامت.':'تعذر تشغيل ملف القارئ. تحقق من الاتصال أو جرّب قارئاً آخر.'}
 }
@@ -506,7 +498,7 @@ $('audio').addEventListener('ended',async()=>{
  }
  if(playing)playCurrent();
 });
-$('openBook').onclick=()=>{$('coverScreen').style.display='none';$('reader').style.display='flex';$('reader').style.flexDirection='column';$('viewMode').value=viewMode;showPage(savedReading.page);if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{})}};
+$('openBook').onclick=()=>{$('coverScreen').style.display='none';$('reader').style.display='flex';$('reader').style.flexDirection='column';$('viewMode').value=viewMode;showPage(savedReading.page)};
 $('coverBtn').onclick=()=>{$('audio').pause();playing=false;$('reader').style.display='none';$('coverScreen').style.display='grid'};
 $('prevPage').onclick=()=>{playing=false;$('audio').pause();showPage(page-pageStep())};
 $('nextPage').onclick=()=>{playing=false;$('audio').pause();showPage(page+pageStep())};
