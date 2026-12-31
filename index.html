@@ -1,7 +1,29 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>
+(function(){
+ function syncDeviceLayout(){
+  var w=window.screen&&screen.width?screen.width:window.innerWidth;
+  var h=window.screen&&screen.height?screen.height:window.innerHeight;
+  var touch=(navigator.maxTouchPoints||0)>0||('ontouchstart' in window);
+  var mobile=touch&&Math.min(w,h)<=700;
+  var root=document.documentElement;
+  root.classList.toggle('mobile-device',mobile);
+  if(mobile){
+   root.style.setProperty('--device-width',w+'px');
+   root.style.setProperty('--device-height',(window.visualViewport&&window.visualViewport.height?Math.min(h,window.visualViewport.height):h)+'px');
+  }else{
+   root.style.removeProperty('--device-width');
+   root.style.removeProperty('--device-height');
+  }
+ }
+ syncDeviceLayout();
+ window.addEventListener('resize',syncDeviceLayout,{passive:true});
+ window.addEventListener('orientationchange',function(){setTimeout(syncDeviceLayout,120)},{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',syncDeviceLayout,{passive:true});
+})();
+</script>
 <meta name="theme-color" content="#20150d"><meta name="description" content="القرآن الكريم بصفحات مصحف المدينة وتصميم كتاب ثلاثي الأبعاد وتلاوة القرآن الكريم"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon-192.svg">
 <title>القرآن الكريم — فكرة وإعداد أبو يزن</title>
@@ -141,6 +163,76 @@ html,body{background:#100b07}
  #reader>.book-stage .book:not(.single-page){max-height:calc(100dvh - 115px)}
 }
 .svg-layer path.ayahPolygon{pointer-events:all;cursor:pointer;fill:transparent;fill-opacity:.001}.svg-layer path.ayahPolygon:active{fill:#e5bc59!important;fill-opacity:.22!important}.repeat-setting{display:flex;align-items:center;gap:5px}.repeat-setting select{background:#24170d;color:#f6e8c6;border:1px solid #a98543;border-radius:7px;padding:3px;font-size:11px}@media(max-width:600px){#reader>.audio-panel .audio-settings{gap:6px}.repeat-setting{font-size:10px}.repeat-setting select{font-size:10px;padding:2px}}
+
+/* Device-based responsive fallback: works even when a phone requests Desktop site */
+html.mobile-device,html.mobile-device body{
+ width:var(--device-width)!important;max-width:var(--device-width)!important;
+ min-width:0!important;overflow-x:hidden!important;
+}
+html.mobile-device body{min-height:var(--device-height)}
+html.mobile-device #coverScreen{width:var(--device-width);min-height:var(--device-height);padding:12px}
+html.mobile-device .cover{width:min(calc(var(--device-width) - 28px),470px);min-height:min(calc(var(--device-height) - 28px),680px);padding:18px}
+html.mobile-device #reader{
+ width:var(--device-width)!important;height:var(--device-height)!important;
+ min-height:var(--device-height)!important;max-height:var(--device-height)!important;
+ overflow:hidden!important;display:flex;flex-direction:column;
+}
+html.mobile-device #reader>.book-stage{
+ width:100%;height:auto;min-height:0;flex:1 1 auto;
+ padding:4px 3px 0;overflow:hidden;touch-action:none;
+}
+html.mobile-device #reader>.book-stage .book{
+ width:calc(var(--device-width) - 8px);max-width:calc(var(--device-width) - 8px);
+ max-height:100%;aspect-ratio:1.25/1;
+}
+html.mobile-device #reader>.book-stage .book.single-page{
+ width:min(calc(var(--device-width) - 12px),calc((var(--device-height) - 155px)*.70));
+ max-width:calc(var(--device-width) - 12px);max-height:calc(var(--device-height) - 150px);
+ aspect-ratio:.70/1;
+}
+html.mobile-device #reader>.book-stage .book.single-page .page.left{display:none}
+html.mobile-device #reader>.book-stage .book.single-page .page.right{width:100%;border-radius:5px}
+html.mobile-device #reader>.book-stage .book.single-page .spine{display:none}
+html.mobile-device #reader>.audio-panel{
+ width:calc(100% - 8px);max-width:760px;flex:0 0 auto;
+ margin:0 4px 2px;padding:3px 7px;
+}
+html.mobile-device #reader>.audio-panel .audio-meta{font-size:10px;line-height:1.4}
+html.mobile-device #reader>.audio-panel #audioSeek{height:13px;margin:1px 0}
+html.mobile-device #reader>.audio-panel .audio-settings{gap:6px;margin-top:2px;font-size:10px;flex-wrap:wrap}
+html.mobile-device #reader>.audio-panel .audio-settings input{width:48px}
+html.mobile-device #reader>header{
+ width:100%;max-width:100%;flex:0 0 auto;position:relative;
+ padding:3px 4px calc(4px + env(safe-area-inset-bottom));overflow:visible;
+}
+html.mobile-device #reader>header .brand{display:none}
+html.mobile-device #reader>header .toolbar{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+ gap:3px;row-gap:3px;width:100%;
+}
+html.mobile-device #reader>header .toolbar button,
+html.mobile-device #reader>header .toolbar select,
+html.mobile-device #reader>header .toolbar input{
+ min-width:0;max-width:100%;font-size:10px;min-height:28px;padding:3px 5px;
+}
+html.mobile-device #reader>header .toolbar .page-nav{
+ display:inline-flex;flex:0 0 auto;flex-wrap:nowrap;gap:4px;white-space:nowrap;
+}
+html.mobile-device #reader>header .toolbar .page-nav button{min-width:44px}
+html.mobile-device #reader>header .toolbar select#reciter{width:min(125px,34vw);max-width:125px}
+html.mobile-device #reader>header .toolbar select#viewMode{width:82px;max-width:82px}
+html.mobile-device #reader>header .toolbar input#pageNo{width:40px}
+html.mobile-device #reader>header .toolbar .zoom-controls{gap:3px;flex-wrap:nowrap}
+html.mobile-device #reader>header .toolbar .zoom-controls input{width:44px;min-height:18px;padding:0}
+html.mobile-device #reader>header .toolbar #downloadSurah{display:none}
+html.mobile-device .svg-layer path.ayahPolygon{pointer-events:all;touch-action:manipulation;cursor:pointer}
+html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+@media (orientation:landscape){
+ html.mobile-device #reader>.book-stage .book.single-page{max-height:calc(var(--device-height) - 105px)}
+ html.mobile-device #reader>.book-stage .book:not(.single-page){max-height:calc(var(--device-height) - 115px)}
+ html.mobile-device #reader>.audio-panel .audio-settings{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -167,7 +259,7 @@ html,body{background:#100b07}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=(matchMedia('(max-width: 600px)').matches?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
+let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=((document.documentElement.classList.contains('mobile-device')||matchMedia('(max-width: 600px)').matches)?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
 let savedReading={page:1,viewMode:viewMode};
 try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=savedReading.viewMode}catch(_){}
 function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stringify({page:page,viewMode:viewMode,savedAt:Date.now()}))}catch(_){}}
