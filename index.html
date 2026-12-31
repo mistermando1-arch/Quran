@@ -261,6 +261,33 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
  #reader>.book-stage{height:calc(100dvh - 110px);min-height:190px}
 }
 
+
+/* Keep the dedication at the top; controls remain in their compact bottom dock */
+#reader>.dedication-banner{order:0;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;width:100%;box-sizing:border-box;padding:7px 10px 8px;background:linear-gradient(180deg,#382514,#21150c);border-bottom:2px solid var(--gold);box-shadow:0 4px 12px #0006;z-index:6}
+#reader>.dedication-banner .dedication-title{font-size:clamp(23px,3vw,33px);font-weight:900;line-height:1.3;color:#f4d98f;text-shadow:0 2px 5px #000}
+#reader>.dedication-banner .dedication-text{font-size:clamp(15px,2vw,21px);font-weight:800;line-height:1.5;color:#fff2cf;text-shadow:0 2px 4px #000}
+#reader>header .brand{display:none!important}
+#reader>.book-stage{order:1;flex:1 1 0;min-height:0;height:auto}
+#reader>.audio-panel{order:2}
+#reader>header{order:3}
+html.mobile-device #reader>.dedication-banner{padding:5px 5px 6px;gap:2px}
+html.mobile-device #reader>.dedication-banner .dedication-title{font-size:clamp(20px,5.8vw,26px);line-height:1.25}
+html.mobile-device #reader>.dedication-banner .dedication-text{font-size:clamp(13px,3.8vw,17px);line-height:1.4}
+html.mobile-device #reader>.book-stage{height:auto;min-height:0;flex:1 1 0;padding:3px 3px 0}
+html.mobile-device #reader>.book-stage .book.single-page{max-height:100%;width:min(calc(var(--device-width) - 12px),calc((var(--device-height) - 230px)*.70));}
+html.mobile-device #reader>header .brand{display:none!important}
+@media(max-width:600px){
+ #reader>.dedication-banner{padding:5px 5px 6px;gap:2px}
+ #reader>.dedication-banner .dedication-title{font-size:clamp(20px,5.8vw,26px)}
+ #reader>.dedication-banner .dedication-text{font-size:clamp(13px,3.8vw,17px);line-height:1.4}
+ #reader>.book-stage{height:auto;min-height:0;flex:1 1 0}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #reader>.dedication-banner{padding:2px 4px;gap:1px}
+ #reader>.dedication-banner .dedication-title{font-size:18px;line-height:1.15}
+ #reader>.dedication-banner .dedication-text{font-size:12px;line-height:1.2}
+}
+
 </style>
 </head>
 <body>
@@ -268,7 +295,7 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
 <div class="cover-meta"><div class="prepared">فكرة وإعداد أبو يزن</div><div class="dedication">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</div></div><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="orn">۞ ۞ ۞</div>
 <div><h1>الْقُرْآنُ الْكَرِيمُ</h1><div class="sub">مصحف المدينة المنورة</div></div><div class="orn">❖</div>
 <div class="dedication">مصحف المدينة المنورة · رواية حفص عن عاصم</div><button id="installApp" class="install-app">＋ تثبيت المصحف على الشاشة الرئيسية</button><div id="installHint" class="install-hint">ثبّت المصحف للوصول إليه مباشرة من الشاشة الرئيسية</div><button id="openBook">افتح المصحف</button></div></section>
-<section id="reader"><header><div class="brand" aria-label="فكرة وإعداد أبو يزن والدعاء للأم"><div class="brand-title">فكرة وإعداد أبو يزن</div><div class="page-dua">اللهم ارحم أمي واغفر لها وأسكنها فسيح جناتك، واجعل قبرها روضة من رياض الجنة 🤍</div></div><div class="toolbar">
+<section id="reader"><div class="dedication-banner" aria-label="فكرة وإعداد أبو يزن والدعاء للأم"><div class="dedication-title">فكرة وإعداد أبو يزن</div><div class="dedication-text">اللهم ارحم أمي واغفر لها وأسكنها فسيح جناتك، واجعل قبرها روضة من رياض الجنة 🤍</div></div><header><div class="brand" aria-label="فكرة وإعداد أبو يزن والدعاء للأم"><div class="brand-title">فكرة وإعداد أبو يزن</div><div class="page-dua">اللهم ارحم أمي واغفر لها وأسكنها فسيح جناتك، واجعل قبرها روضة من رياض الجنة 🤍</div></div><div class="toolbar">
 <button id="coverBtn" class="small" title="الغلاف">الغلاف</button><button id="installToolbar" class="small" type="button">＋ تثبيت</button><label for="viewMode">العرض</label><select id="viewMode" aria-label="طريقة عرض الصفحات"><option value="single">صفحة واحدة</option><option value="spread">صفحتان</option></select><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
 <span class="page-nav" aria-label="التنقل بين الصفحات"><button id="prevPage" type="button" aria-label="الصفحة السابقة">السابق</button><button id="nextPage" type="button" aria-label="الصفحة التالية">التالي</button></span>
 <select id="reciter" aria-label="القارئ">
@@ -287,9 +314,10 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,activePointers=new Map(),gesture=null,pinchState=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=((document.documentElement.classList.contains('mobile-device')||matchMedia('(max-width: 600px)').matches)?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
+const isTouchPhone=document.documentElement.classList.contains('mobile-device')||((navigator.maxTouchPoints||0)>0&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<=700)||matchMedia('(max-width: 600px)').matches;
+let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,activePointers=new Map(),gesture=null,pinchState=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,repeatDone=0,ayahClickToken=0,viewMode=(isTouchPhone?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
 let savedReading={page:1,viewMode:viewMode};
-try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=savedReading.viewMode}catch(_){}
+try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=isTouchPhone?'single':savedReading.viewMode;if(isTouchPhone)savedReading.viewMode='single'}catch(_){if(isTouchPhone)viewMode='single'}
 function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stringify({page:page,viewMode:viewMode,savedAt:Date.now()}))}catch(_){}}
 const pageURL=n=>'https://raw.githubusercontent.com/quran-ws/quran-svg/main/mushafs/hafs/kfgqpc-1441/svg/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
