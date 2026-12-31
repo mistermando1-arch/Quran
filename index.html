@@ -72,14 +72,14 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let page=1,zoom=1,tilt=-5,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false;
+let page=1,zoom=1,tilt=-5,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null;
 const pageURL=n=>'https://cdn.quran.ws/svg/pages/v2.0.1/hafs-kfqc-1441/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
  const svgBox=$(img.id==='rightImg'?'rightSvg':'leftSvg');svgBox.dataset.page=String(n);svgBox.innerHTML='';svgBox.style.display='none';img.style.display='block';img.dataset.page=String(n);img.alt='صفحة المصحف '+n;img.style.opacity='.25';
  img.onerror=()=>{img.onerror=()=>{$('status').textContent='تعذر تحميل صورة الصفحة '+n+'؛ تحقق من الاتصال.';img.style.opacity='0'};img.src=fallbackURL(n)};
  img.onload=()=>{img.style.opacity='1'};img.src=pageURL(n);
- fetch(pageURL(n)).then(r=>{if(!r.ok)throw Error('SVG unavailable');return r.text()}).then(markup=>{if(svgBox.dataset.page!==String(n))return;const doc=new DOMParser().parseFromString(markup,'image/svg+xml');const svg=doc.documentElement;if(svg.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Invalid SVG');svg.querySelectorAll('script,foreignObject').forEach(el=>el.remove());svgBox.replaceChildren(document.importNode(svg,true));svgBox.style.display='block';img.style.display='none'}).catch(()=>{});
+ fetch(pageURL(n)).then(r=>{if(!r.ok)throw Error('SVG unavailable');return r.text()}).then(markup=>{if(svgBox.dataset.page!==String(n))return;const doc=new DOMParser().parseFromString(markup,'image/svg+xml');const svg=doc.documentElement;if(svg.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Invalid SVG');svg.querySelectorAll('script,foreignObject').forEach(el=>el.remove());svgBox.replaceChildren(document.importNode(svg,true));svgBox.style.display='block';img.style.display='none';if(currentAyah&&Number(currentAyah.page)===n)highlightAyah(currentAyah)}).catch(()=>{});
 }
 function normalizePage(n){n=Math.max(1,Math.min(603,Math.floor(Number(n)||1)));return n%2===0?n-1:n}
 function showPage(n){
@@ -99,7 +99,7 @@ async function loadAyahs(p){
  catch(e){if(token===loadToken)$('status').textContent='تعذر تحميل بيانات الآيات؛ تحقق من الإنترنت ثم أعد المحاولة.'}
 }
 function audioURL(a){return 'https://everyayah.com/data/'+$('reciter').value+'/'+String(a.surah.number).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3'}
-function highlightAyah(a){document.querySelectorAll('.svg-layer .ayahPolygon.active').forEach(el=>el.classList.remove('active'));const pageNo=Number(a.page);const box=pageNo===page?$('rightSvg'):pageNo===page+1?$('leftSvg'):null;if(!box||box.style.display==='none')return;const svg=box.querySelector('svg');if(!svg)return;const hit=Array.from(svg.querySelectorAll('.ayahPolygon')).find(el=>Number(el.getAttribute('surah'))===a.surah.number&&Number(el.getAttribute('ayah'))===a.numberInSurah);if(hit)hit.classList.add('active')}
+function highlightAyah(a){currentAyah=a;document.querySelectorAll('.svg-layer .ayahPolygon.active').forEach(el=>el.classList.remove('active'));const pageNo=Number(a.page);const box=pageNo===page?$('rightSvg'):pageNo===page+1?$('leftSvg'):null;if(!box||box.style.display==='none')return;const svg=box.querySelector('svg');if(!svg)return;const hit=Array.from(svg.querySelectorAll('.ayahPolygon')).find(el=>Number(el.getAttribute('surah'))===a.surah.number&&Number(el.getAttribute('ayah'))===a.numberInSurah);if(hit)hit.classList.add('active')}
 async function playCurrent(){
  if(!ayahs.length)await loadAyahs(page);
  if(!ayahs.length){$('status').textContent='بيانات الآيات غير متاحة حالياً.';playing=false;return}
