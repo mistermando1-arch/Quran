@@ -116,6 +116,9 @@ html,body{background:#100b07}
 (()=>{
 const $=id=>document.getElementById(id);
 let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,viewMode=(matchMedia('(max-width: 600px)').matches?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
+let savedReading={page:1,viewMode:viewMode};
+try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=savedReading.viewMode}catch(_){}
+function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stringify({page:page,viewMode:viewMode,savedAt:Date.now()}))}catch(_){}}
 const pageURL=n=>'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
@@ -127,7 +130,7 @@ function setImg(img,n){
 function normalizePage(n){n=Math.max(1,Math.min(604,Math.floor(Number(n)||1)));return viewMode==='spread'?(n%2===0?n-1:n):n}
 function pageStep(){return viewMode==='spread'?2:1}
 function showPage(n){
- page=normalizePage(n);const left=page+1;
+ page=normalizePage(n);saveReading();const left=page+1;
  const leftPage=$('leftPage');
  if(viewMode==='single'){leftPage.style.display='none';$('book').classList.add('single-page')}else{leftPage.style.display='block';$('book').classList.remove('single-page');setImg($('leftImg'),left)}
  setImg($('rightImg'),page);
@@ -222,7 +225,7 @@ $('audio').addEventListener('ended',async()=>{
  }
  if(playing)playCurrent();
 });
-$('openBook').onclick=()=>{$('coverScreen').style.display='none';$('reader').style.display='flex';$('reader').style.flexDirection='column';showPage(1);if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{})}};
+$('openBook').onclick=()=>{$('coverScreen').style.display='none';$('reader').style.display='flex';$('reader').style.flexDirection='column';$('viewMode').value=viewMode;showPage(savedReading.page);if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{})}};
 $('coverBtn').onclick=()=>{$('audio').pause();playing=false;$('reader').style.display='none';$('coverScreen').style.display='grid'};
 $('prevPage').onclick=()=>{playing=false;$('audio').pause();showPage(page-pageStep())};
 $('nextPage').onclick=()=>{playing=false;$('audio').pause();showPage(page+pageStep())};
