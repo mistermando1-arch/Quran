@@ -1,4 +1,4 @@
-const CACHE = "abu-yazan-mushaf-v2";
+const CACHE = "quran-mushaf-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
@@ -18,6 +18,9 @@ self.addEventListener("fetch", event => {
         caches.open(CACHE).then(cache => cache.put(request, copy));
       }
       return response;
-    }).catch(() => new Response("هذا المورد غير متاح حالياً دون اتصال بالإنترنت.", {status: 503, headers: {"Content-Type": "text/plain; charset=utf-8"}}));
+    }).catch(() => {
+      if (request.mode === "navigate") return caches.match("./index.html");
+      return new Response("المورد غير متاح حالياً دون اتصال بالإنترنت.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+    });
   }));
 });
