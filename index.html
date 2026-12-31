@@ -32,8 +32,8 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 .cover .bism{margin-top:10px}
 .brand span{font-size:12px;color:#e5c77c;font-weight:500}
 #reader{background:radial-gradient(ellipse at 50% 34%,#a98455 0,#57381f 58%,#100904 100%)}
-.book-stage{height:calc(100svh - 138px);min-height:390px;overflow:visible;touch-action:pan-y}
-.book{width:min(94vw,1280px);aspect-ratio:1.42/1;max-height:calc(100% - 22px);filter:drop-shadow(0 28px 28px #000b);transform-style:preserve-3d}
+.book-stage{height:calc(100svh - 138px);min-height:390px;overflow:visible;touch-action:none}
+.book{width:min(94vw,1280px);aspect-ratio:1.24/1;max-height:calc(100% - 22px);filter:drop-shadow(0 28px 28px #000b);transform-style:preserve-3d}
 .book:before{inset:-14px -17px -22px;border:3px double #d9b86a;border-radius:8px;background:linear-gradient(90deg,#110a06 0,#68431f 2%,#25160d 5%,#3d2816 49%,#160d07 51%,#6a4824 96%,#120a05 100%);box-shadow:0 20px 45px #0009,inset 0 0 0 5px #160d08}
 .page{background:#f8efd9;border-color:#d2b67d}
 .page img{object-fit:fill;user-select:none;-webkit-user-drag:none}
@@ -129,11 +129,11 @@ $('tiltUp').onclick=()=>{tilt=Math.max(-22,tilt-2);updateTransform()};
 $('tiltDown').onclick=()=>{tilt=Math.min(12,tilt+2);updateTransform()};
 $('stage').addEventListener('wheel',e=>{if(!$('reader').contains(e.target))return;e.preventDefault();zoom=Math.max(.7,Math.min(2.4,zoom+(e.deltaY<0?.08:-.08)));updateTransform()},{passive:false});
 function finishTurn(commit){
- if(!drag)return;const d=drag;drag=null;const sheet=d.sheet;
+ if(!drag)return;const d=drag;drag=null;turning=true;const sheet=d.sheet;
  sheet.style.transition='transform .28s ease';
  if(commit){sheet.style.transform=d.dir==='next'?'rotateY(-180deg)':'rotateY(180deg)';}
  else sheet.style.transform='rotateY(0deg)';
- setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?2:-2))}},300);
+ setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?2:-2))}turning=false},300);
 }
 function beginTurn(e){
  if(turning||drag)return;
