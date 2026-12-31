@@ -238,7 +238,7 @@ function beginTurn(e){
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
  const front=document.createElement('div');front.className='turn-face front';const back=document.createElement('div');back.className='turn-face back';
  const fi=document.createElement('img'),bi=document.createElement('img');
- fi.src=dir==='next'?pageURL(viewMode==='single'?page:page+1):pageURL(viewMode==='single'?page:page+1);bi.src=dir==='next'?pageURL(page+pageStep()):pageURL(page-pageStep());
+ fi.src=pageURL(dir==='next'?(viewMode==='single'?page:page+1):page);bi.src=pageURL(dir==='next'?page+pageStep():page-pageStep());
  front.appendChild(fi);back.appendChild(bi);sheet.append(front,back);$('book').appendChild(sheet);
  drag={x:e.clientX,y:e.clientY,dir,sheet,id:e.pointerId,moved:false};$('stage').classList.add('is-dragging');
  try{$('stage').setPointerCapture(e.pointerId)}catch(_){}
@@ -256,7 +256,7 @@ $('stage').addEventListener('pointermove',e=>{
 });
 $('stage').addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- const threshold=Math.max(28,rect.width*.16);const valid=viewMode==='single'?(drag.dir==='next'?dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75):(drag.dir==='next'?dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75);
+ const rect=$('book').getBoundingClientRect(),threshold=Math.max(28,rect.width*.16);const valid=viewMode==='single'?(drag.dir==='next'?dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75):(drag.dir==='next'?dx>threshold&&Math.abs(dx)>Math.abs(dy)*.75:dx<-threshold&&Math.abs(dx)>Math.abs(dy)*.75);
  finishTurn(valid);
 });
 $('stage').addEventListener('pointercancel',()=>finishTurn(false));
