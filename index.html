@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102d24"><meta name="description" content="مصحف أبو يزن - مصحف إلكتروني بتصميم فاخر وتلاوة القرآن الكريم">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css"><title>مصحف أبو يزن</title>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">۞</span><span>مصحف أبو يزن<small>القرآن الكريم</small></span></a><div class="top-actions"><button id="installBtn" class="ghost" hidden>تثبيت التطبيق</button><button id="themeBtn" class="icon-btn" aria-label="تبديل المظهر">☼</button></div></header>
+<main>
+<section class="intro"><div class="intro-copy"><span class="eyebrow">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span><h1>رفيقك في تلاوة<br><em>القرآن الكريم</em></h1><p>تجربة قراءة هادئة، وتلاوة صوتية، ومتابعة للآيات أثناء الاستماع.</p><div class="intro-actions"><button id="openReader" class="gold-btn">ابدأ القراءة <span>←</span></button><span class="offline-note"><i></i> يدعم التصفح دون اتصال بعد التحميل</span></div></div><div class="book-scene" aria-label="غلاف مصحف أخضر بتفاصيل ذهبية"><div class="book-shadow"></div><div class="book"><div class="book-border"><div class="ornament">۞</div><div class="book-title">الْقُرْآنُ<br>الْكَرِيمُ</div><div class="book-subtitle">مصحف أبو يزن</div><div class="book-ornament">❧ ❧ ❧</div></div></div></div></section>
+<section id="reader" class="reader-section"><div class="section-heading"><div><span class="eyebrow">المصحف الشريف</span><h2>صفحات التلاوة</h2></div><div class="page-status" id="pageStatus">الصفحة 1</div></div>
+<div class="controls"><label>السورة<select id="surahSelect"><option value="1">الفاتحة</option></select></label><label>القارئ<select id="reciterSelect"><option value="">جارٍ تحميل القراء…</option></select></label><label>الرواية<select id="recitationSelect"><option value="">اختر القارئ أولاً</option></select></label></div>
+<div class="mushaf-wrap"><button class="page-arrow" id="prevPage" aria-label="الصفحة السابقة">‹</button><div class="mushaf" id="mushaf"><article class="qpage" id="pageLeft"><div class="page-decoration"></div><div class="page-text" id="textLeft">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="page-number" id="numberLeft">١</div></article><article class="qpage" id="pageRight"><div class="page-decoration"></div><div class="page-text" id="textRight">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div><div class="page-number" id="numberRight">٢</div></article></div><button class="page-arrow" id="nextPage" aria-label="الصفحة التالية">›</button></div>
+<div class="reader-tools"><button id="prevSurah" class="outline-btn">السورة السابقة</button><span id="surahLabel">سورة الفاتحة</span><button id="nextSurah" class="outline-btn">السورة التالية</button></div>
+</section>
+<section class="listen-panel"><div class="listen-title"><span class="sound-icon">♫</span><div><h2>استمع وتدبّر</h2><p id="audioInfo">اختر القارئ والرواية لبدء التلاوة</p></div></div><audio id="audio" controls preload="none"></audio><div class="audio-actions"><button id="playSurah" class="gold-btn">تشغيل السورة</button><button id="downloadAudio" class="outline-btn">تنزيل السورة للاستماع دون اتصال</button></div><p class="hint" id="audioHint">تتوفر مزامنة تظليل الآيات فقط للتلاوات التي توفر بيانات توقيت موثوقة.</p></section>
+</main>
+<footer><div class="footer-mark">۞</div><strong>إعداد أبو يزن</strong><p>نسألكم الدعاء لأمي بالرحمة والمغفرة، وأن يجعل قبرها روضةً من رياض الجنة.</p><small>هذا مصحف رقمي بنص عثماني، وليس صوراً مطابقة لصفحات مصحف المدينة.</small></footer>
+<div id="toast" role="status" aria-live="polite"></div><script src="./app.js" defer></script>
+</body></html>
