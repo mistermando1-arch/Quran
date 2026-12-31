@@ -26,9 +26,9 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 @media(max-width:600px){header{padding:7px 6px}.brand{font-size:15px;margin-bottom:6px}.toolbar{gap:4px}.toolbar select{flex:1 1 38%;max-width:none;padding:7px 5px;font-size:12px}.toolbar input{width:48px;padding:7px 3px}.toolbar button{padding:7px 9px;font-size:13px}.book-stage{height:calc(100svh - 160px);min-height:300px;padding:12px 5px}.book{width:96vw;max-height:72vh;aspect-ratio:1.25/1}.spine{width:6px}.zoom-controls input{width:65px}.hint{font-size:11px}}
 @media(orientation:landscape) and (max-height:520px){header{position:relative;padding:4px}.brand{display:none}.book-stage{height:calc(100svh - 75px);min-height:220px;padding:5px}.book{width:min(92vw,1050px);max-height:90svh}.toolbar button,.toolbar select,.toolbar input{padding:4px 7px}}
 
-.cover-meta{width:100%;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;z-index:1;padding:4px 8px 14px;border-bottom:1px solid #d8b96b66}
+.cover-meta{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;padding:4px 8px 14px;border-bottom:1px solid #d8b96b66}
 .cover-meta .prepared{font-size:16px;color:#f6dc94;font-weight:800;letter-spacing:.2px}
-.cover-meta .dedication{width:100%;border:0;padding:0;font-size:14px;color:#f1e4c4;line-height:1.8}
+.cover-meta .dedication{width:auto;border:0;padding:0;font-size:14px;color:#f1e4c4;line-height:1.8}
 .cover .bism{margin-top:10px}
 .brand span{font-size:12px;color:#e5c77c;font-weight:500}
 #reader{background:radial-gradient(ellipse at 50% 34%,#a98455 0,#57381f 58%,#100904 100%)}
@@ -46,7 +46,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 .turn-face.back{transform:rotateY(180deg)}
 .book-stage.is-dragging{touch-action:none;cursor:grabbing}
 .toolbar button:focus-visible,.toolbar input:focus-visible,.toolbar select:focus-visible{outline:2px solid #ffe39a;outline-offset:2px}
-@media(max-width:600px){.book-stage{height:calc(100svh - 178px);min-height:330px;padding:16px 7px}.book{width:94vw;aspect-ratio:1.16/1;max-height:78vh}.cover-meta .prepared{font-size:14px}.cover-meta .dedication{font-size:12px}}
+@media(max-width:600px){.cover-meta{flex-direction:column;gap:7px}.cover-meta .dedication{font-size:12px}.book-stage{height:calc(100svh - 178px);min-height:330px;padding:16px 7px}.book{width:94vw;aspect-ratio:1.16/1;max-height:78vh}.cover-meta .prepared{font-size:14px}.cover-meta .dedication{font-size:12px}}
 
 </style>
 </head>
@@ -54,8 +54,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 <section id="coverScreen"><div class="cover">
 <div class="cover-meta"><div class="prepared">فكرة وإعداد أبو يزن</div><div class="dedication">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</div></div><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="orn">۞ ۞ ۞</div>
 <div><h1>الْقُرْآنُ الْكَرِيمُ</h1><div class="sub">مصحف المدينة المنورة</div></div><div class="orn">❖</div>
-<div class="dedication">إهداء ودعاء<br>نسألكم الدعاء لأمي بالرحمة والمغفرة، وأن يسكنها الله فسيح جناته.</div>
-<div class="prepared">إعداد أبو يزن</div><button id="openBook">افتح المصحف</button></div></section>
+<div class="dedication">مصحف المدينة المنورة · رواية حفص عن عاصم</div><button id="openBook">افتح المصحف</button></div></section>
 <section id="reader"><header><div class="brand">📖 القرآن الكريم <span>· فكرة وإعداد أبو يزن</span></div><div class="toolbar">
 <button id="coverBtn" class="small" title="الغلاف">الغلاف</button><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
 <button id="prevPage">❮</button><button id="nextPage">❯</button>
@@ -137,7 +136,7 @@ function finishTurn(commit){
  setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?2:-2))}},300);
 }
 function beginTurn(e){
- if(turning||drag||zoom>1.55)return;
+ if(turning||drag)return;
  const rect=$('stage').getBoundingClientRect(),x=e.clientX-rect.left,edge=Math.max(36,Math.min(88,rect.width*.12));
  let dir=null;if(x>rect.width-edge&&page<603)dir='next';else if(x<edge&&page>1)dir='prev';if(!dir)return;
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
