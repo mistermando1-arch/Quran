@@ -150,22 +150,49 @@ async function loadAyahs(p){
 function audioURL(a){return 'https://everyayah.com/data/'+$('reciter').value+'/'+String(a.surah.number).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3'}
 function highlightAyah(a){
  currentAyah=a;
- document.querySelectorAll('.svg-layer .active').forEach(el=>{el.classList.remove('active');['fill','fill-opacity','stroke','stroke-opacity','stroke-width','filter'].forEach(k=>el.style.removeProperty(k))});
- $('audioAyahLabel').textContent='سورة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text;
- const pageNo=Number(a.page),rightNo=Number($('rightSvg').dataset.page),leftNo=Number($('leftSvg').dataset.page);
- const box=rightNo===pageNo?$('rightSvg'):(viewMode==='spread'&&leftNo===pageNo)?$('leftSvg'):null;
- if(!box||box.style.display==='none')return false;
- const svg=box.querySelector('svg');if(!svg)return false;
- const candidates=Array.from(svg.querySelectorAll('[surah][ayah],[data-surah][data-ayah],[data-surah-number][data-ayah-number],.ayahPolygon,[id]'));
- const hit=candidates.find(el=>{
-  const surah=el.getAttribute('surah')||el.getAttribute('data-surah')||el.getAttribute('data-surah-number')||el.getAttribute('data-sura');
-  const ayah=el.getAttribute('ayah')||el.getAttribute('data-ayah')||el.getAttribute('data-ayah-number')||el.getAttribute('data-aya');
-  if(surah!==null&&ayah!==null)return Number(surah)===Number(a.surah.number)&&Number(ayah)===Number(a.numberInSurah);
-  const id=el.id||'';const m=id.match(/(?:surah|sura|s)[-_]?(\d{1,3})[^0-9]+(?:ayah|aya|a)[-_]?(\d{1,3})/i);
-  return !!m&&Number(m[1])===Number(a.surah.number)&&Number(m[2])===Number(a.numberInSurah);
+ document.querySelectorAll('.svg-layer path.ayahPolygon.active').forEach(el=>{
+  el.classList.remove('active');
+  el.style.removeProperty('fill');
+  el.style.removeProperty('fill-opacity');
+  el.style.removeProperty('stroke');
+  el.style.removeProperty('stroke-opacity');
+  el.style.removeProperty('stroke-width');
+  el.style.removeProperty('filter');
  });
- if(hit){hit.classList.add('ayahPolygon','active');hit.style.setProperty('fill','#e5bc59','important');hit.style.setProperty('fill-opacity','.15','important');hit.style.setProperty('stroke','#b88935','important');hit.style.setProperty('stroke-opacity','.22','important');hit.style.setProperty('stroke-width','.7','important');return true}
- $('status').textContent='التلاوة مستمرة؛ تعذر تحديد موضع هذه الآية في ملف الصفحة.';return false;
+ const reciter=$('reciter'),label=reciter&&reciter.selectedOptions&&reciter.selectedOptions[0]?reciter.selectedOptions[0].text:'';
+ $('audioAyahLabel').textContent='سورة '+a.surah.name+' · الآية '+a.numberInSurah+(label?' · '+label:'');
+ const pageNo=Number(a.page);
+ const boxes=[$('rightSvg'),$('leftSvg')].filter(box=>box&&Number(box.dataset.page)===pageNo&&box.querySelector('svg'));
+ let hit=null;
+ for(const box of boxes){
+  const svg=box.querySelector('svg');
+  const paths=svg.querySelectorAll('path.ayahPolygon');
+  const surahNo=Number(a.surah.number),ayahNo=Number(a.numberInSurah),globalNo=Number(a.number);
+  hit=Array.from(paths).find(el=>Number(el.getAttribute('surah'))===surahNo&&Number(el.getAttribute('ayah'))===ayahNo);
+  if(!hit&&Number.isFinite(globalNo))hit=Array.from(paths).find(el=>el.id==='verse-'+globalNo);
+  if(!hit)hit=Array.from(paths).find(el=>{
+   const n=(el.getAttribute('number')||'').replace(/\D/g,'');
+   return n===String(surahNo).padStart(3,'0')+String(ayahNo).padStart(3,'0');
+  });
+  if(hit)break;
+ }
+ if(!hit){
+  $('status').textContent='التلاوة مستمرة؛ لم تجهز خريطة موضع الآية بعد.';
+  return false;
+ }
+ hit.classList.add('active');
+ hit.setAttribute('fill','#e5bc59');
+ hit.setAttribute('fill-opacity','0.28');
+ hit.setAttribute('stroke','#a87822');
+ hit.setAttribute('stroke-opacity','0.45');
+ hit.setAttribute('stroke-width','1.1');
+ hit.style.setProperty('fill','#e5bc59','important');
+ hit.style.setProperty('fill-opacity','0.28','important');
+ hit.style.setProperty('stroke','#a87822','important');
+ hit.style.setProperty('stroke-opacity','0.45','important');
+ hit.style.setProperty('stroke-width','1.1','important');
+ hit.style.setProperty('filter','none','important');
+ return true;
 }
 async function playCurrent(){
  if(!ayahs.length)await loadAyahs(page);
