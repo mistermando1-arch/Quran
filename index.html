@@ -158,7 +158,7 @@ function highlightAyah(a){
   const surah=el.getAttribute('surah')||el.getAttribute('data-surah')||el.getAttribute('data-surah-number')||el.getAttribute('data-sura');
   const ayah=el.getAttribute('ayah')||el.getAttribute('data-ayah')||el.getAttribute('data-ayah-number')||el.getAttribute('data-aya');
   if(surah!==null&&ayah!==null)return Number(surah)===Number(a.surah.number)&&Number(ayah)===Number(a.numberInSurah);
-  const id=el.id||'';const m=id.match(/(?:surah|sura|s)[-_]?(\\d{1,3})[^0-9]+(?:ayah|aya|a)[-_]?(\\d{1,3})/i);
+  const id=el.id||'';const m=id.match(/(?:surah|sura|s)[-_]?(\d{1,3})[^0-9]+(?:ayah|aya|a)[-_]?(\d{1,3})/i);
   return !!m&&Number(m[1])===Number(a.surah.number)&&Number(m[2])===Number(a.numberInSurah);
  });
  if(hit){hit.classList.add('ayahPolygon','active');hit.style.setProperty('fill','#e5bc59','important');hit.style.setProperty('fill-opacity','.15','important');hit.style.setProperty('stroke','#b88935','important');hit.style.setProperty('stroke-opacity','.22','important');hit.style.setProperty('stroke-width','.7','important');return true}
