@@ -78,6 +78,9 @@ html,body{background:#100b07}
 .brand .page-dua{font-size:14px;font-weight:900;color:#fff0c2;text-shadow:0 1px 4px #000;padding-inline-start:10px;border-inline-start:1px solid #d6b45d88}
 .turn-sheet.next{left:0;right:auto;transform-origin:right center}
 .turn-sheet.prev{right:0;left:auto;transform-origin:left center}
+.book.single-page .turn-sheet{width:100%}
+.book.single-page .turn-sheet.next{right:0;left:auto;transform-origin:left center}
+.book.single-page .turn-sheet.prev{left:0;right:auto;transform-origin:right center}
 @media(max-width:600px){.cover-meta{margin-top:38px;gap:5px;padding:10px}.cover-meta .dedication{font-size:16px}.brand{justify-content:center;gap:4px}.brand .page-dua{font-size:12px;border:0;padding:0;width:100%;text-align:center}}
 
 </style>
@@ -105,7 +108,7 @@ html,body{background:#100b07}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let page=1,zoom=1,tilt=-2,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,viewMode=(matchMedia('(max-width: 600px)').matches?'single':'spread');
+let page=1,zoom=1,tilt=-2,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,viewMode=(matchMedia('(max-width: 600px)').matches?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1;
 const pageURL=n=>'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
@@ -226,10 +229,10 @@ function finishTurn(commit){
  setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?pageStep():-pageStep()))}turning=false},300);
 }
 function beginTurn(e){
- if(turning||drag)return;
+ if(turning||drag||pinchActive)return;
  const rect=$('book').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,edge=Math.max(30,Math.min(82,rect.width*.10));
  if(x<0||x>rect.width||y<0||y>rect.height)return;
- let dir=null;if(x<edge&&page<(viewMode==='single'?604:603))dir='next';else if(x>rect.width-edge&&page>1)dir='prev';if(!dir)return;
+ let dir=null;if(viewMode==='single'){if(x>rect.width-edge&&page<604)dir='next';else if(x<edge&&page>1)dir='prev'}else{if(x<edge&&page<603)dir='next';else if(x>rect.width-edge&&page>1)dir='prev'}if(!dir)return;
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
  const front=document.createElement('div');front.className='turn-face front';const back=document.createElement('div');back.className='turn-face back';
  const fi=document.createElement('img'),bi=document.createElement('img');
@@ -239,6 +242,10 @@ function beginTurn(e){
  try{$('stage').setPointerCapture(e.pointerId)}catch(_){}
 }
 $('stage').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;beginTurn(e)});
+$('stage').addEventListener('touchstart',e=>{if(e.touches.length===2){pinchActive=true;drag=null;pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom}},{passive:true});
+$('stage').addEventListener('touchmove',e=>{if(!pinchActive||e.touches.length!==2)return;e.preventDefault();const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom=Math.max(.7,Math.min(2.4,pinchZoom*dist/Math.max(1,pinchStart)));updateTransform()},{passive:false});
+$('stage').addEventListener('touchend',e=>{if(e.touches.length<2)pinchActive=false},{passive:true});
+$('stage').addEventListener('touchcancel',()=>{pinchActive=false},{passive:true});
 $('stage').addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
@@ -247,7 +254,7 @@ $('stage').addEventListener('pointermove',e=>{
 });
 $('stage').addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- const valid=drag.dir==='next'?dx>35&&Math.abs(dx)>Math.abs(dy)*.8:dx<-35&&Math.abs(dx)>Math.abs(dy)*.8;
+ const valid=viewMode==='single'?(drag.dir==='next'?dx<-35&&Math.abs(dx)>Math.abs(dy)*.8:dx>35&&Math.abs(dx)>Math.abs(dy)*.8):(drag.dir==='next'?dx>35&&Math.abs(dx)>Math.abs(dy)*.8:dx<-35&&Math.abs(dx)>Math.abs(dy)*.8);
  finishTurn(valid);
 });
 $('stage').addEventListener('pointercancel',()=>finishTurn(false));
