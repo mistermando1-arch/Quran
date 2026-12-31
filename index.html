@@ -115,7 +115,7 @@ html,body{background:#100b07}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let page=1,zoom=1,tilt=-2,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,viewMode=(matchMedia('(max-width: 600px)').matches?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1;
+let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,playing=false,ayahs=[],ayahIndex=0,loadToken=0,turning=false,currentAyah=null,viewMode=(matchMedia('(max-width: 600px)').matches?'single':'spread'),pinchActive=false,pinchStart=0,pinchZoom=1,pinchMidX=0,pinchMidY=0,pinchPanX=0,pinchPanY=0,panActive=false,panLastX=0,panLastY=0;
 const pageURL=n=>'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
@@ -231,7 +231,7 @@ $('viewMode').onchange=e=>{const oldPage=page;viewMode=e.target.value;playing=fa
 $('pageNo').onchange=()=>{playing=false;$('audio').pause();showPage($('pageNo').value)};
 $('play').onclick=()=>{if(playing)return;if(!ayahs.length){$('status').textContent='انتظر اكتمال تحميل بيانات الصفحة ثم اضغط تشغيل مرة أخرى.';return}playing=true;playCurrent()};
 $('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة';$('audioAyahLabel').textContent='التلاوة متوقفة';};
-function updateTransform(){const b=$('book');b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom}
+function updateTransform(){const b=$('book');b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='translate3d('+panX+'px,'+panY+'px,0) rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom}
 $('zoom').oninput=e=>{zoom=Number(e.target.value);updateTransform()};
 $('zoomIn').onclick=()=>{zoom=Math.min(2.4,zoom+.1);updateTransform()};
 $('zoomOut').onclick=()=>{zoom=Math.max(.7,zoom-.1);updateTransform()};
@@ -259,10 +259,26 @@ function beginTurn(e){
  try{$('stage').setPointerCapture(e.pointerId)}catch(_){}
 }
 $('stage').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;beginTurn(e)});
-$('stage').addEventListener('touchstart',e=>{if(e.touches.length===2){pinchActive=true;drag=null;pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=zoom}},{passive:true});
-$('stage').addEventListener('touchmove',e=>{if(!pinchActive||e.touches.length!==2)return;e.preventDefault();const dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom=Math.max(.7,Math.min(2.4,pinchZoom*dist/Math.max(1,pinchStart)));updateTransform()},{passive:false});
-$('stage').addEventListener('touchend',e=>{if(e.touches.length<2)pinchActive=false},{passive:true});
-$('stage').addEventListener('touchcancel',()=>{pinchActive=false},{passive:true});
+$('stage').addEventListener('touchstart',e=>{
+ if(e.touches.length===2){
+  pinchActive=true;panActive=false;drag=null;$('stage').classList.remove('is-dragging');
+  const a=e.touches[0],b=e.touches[1];pinchStart=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));pinchZoom=zoom;
+  pinchMidX=(a.clientX+b.clientX)/2;pinchMidY=(a.clientY+b.clientY)/2;pinchPanX=panX;pinchPanY=panY;
+ }else if(e.touches.length===1&&zoom>1.01){
+  panActive=true;panLastX=e.touches[0].clientX;panLastY=e.touches[0].clientY;
+ }
+},{passive:true});
+$('stage').addEventListener('touchmove',e=>{
+ if(pinchActive&&e.touches.length===2){
+  e.preventDefault();const a=e.touches[0],b=e.touches[1],dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),midX=(a.clientX+b.clientX)/2,midY=(a.clientY+b.clientY)/2;
+  const nextZoom=Math.max(.7,Math.min(3.2,pinchZoom*dist/pinchStart)),ratio=nextZoom/pinchZoom;
+  panX=midX-(pinchMidX-pinchPanX)*ratio;panY=midY-(pinchMidY-pinchPanY)*ratio;zoom=nextZoom;updateTransform();
+ }else if(panActive&&e.touches.length===1&&zoom>1.01){
+  e.preventDefault();const t=e.touches[0],dx=t.clientX-panLastX,dy=t.clientY-panLastY;panX+=dx;panY+=dy;panLastX=t.clientX;panLastY=t.clientY;updateTransform();
+ }
+},{passive:false});
+$('stage').addEventListener('touchend',e=>{if(e.touches.length<2)pinchActive=false;if(e.touches.length===0)panActive=false;else if(e.touches.length===1&&zoom>1.01){panActive=true;panLastX=e.touches[0].clientX;panLastY=e.touches[0].clientY}},{passive:true});
+$('stage').addEventListener('touchcancel',()=>{pinchActive=false;panActive=false},{passive:true});
 $('stage').addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
