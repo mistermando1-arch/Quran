@@ -265,7 +265,7 @@ $('stage').addEventListener('touchstart',e=>{
   const a=e.touches[0],b=e.touches[1];pinchStart=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));pinchZoom=zoom;
   const stageRect=$('stage').getBoundingClientRect();pinchMidX=(a.clientX+b.clientX)/2-(stageRect.left+stageRect.width/2);pinchMidY=(a.clientY+b.clientY)/2-(stageRect.top+stageRect.height/2);pinchPanX=panX;pinchPanY=panY;
  }else if(e.touches.length===1&&zoom>1.01){
-  panActive=true;panLastX=e.touches[0].clientX;panLastY=e.touches[0].clientY;
+  drag=null;$('stage').classList.remove('is-dragging');panActive=true;panLastX=e.touches[0].clientX;panLastY=e.touches[0].clientY;
  }
 },{passive:true});
 $('stage').addEventListener('touchmove',e=>{
