@@ -1,7 +1,7 @@
-const CACHE = "quran-mushaf-v8";
+const CACHE = "quran-mushaf-v9";
 const REMOTE_CACHE = "quran-remote-v2";
 const AUDIO_CACHE = "quran-audio-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
 const REMOTE_HOSTS = new Set(["cdn.quran.ws", "raw.githubusercontent.com", "api.alquran.cloud", "everyayah.com"]);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
