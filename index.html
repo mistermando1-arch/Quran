@@ -2,23 +2,75 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102d24"><meta name="description" content="مصحف أبو يزن - مصحف إلكتروني بتصميم فاخر وتلاوة القرآن الكريم">
+<meta name="theme-color" content="#20150d"><meta name="description" content="مصحف أبو يزن - مصحف المدينة المنورة بتصميم كتاب ثلاثي الأبعاد وتلاوة القرآن الكريم">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css"><title>مصحف أبو يزن</title>
+<title>مصحف المدينة ثلاثي الأبعاد — إعداد أبو يزن</title>
+<style>
+:root{--gold:#d6b45d;--gold2:#f0d98e;--dark:#1b120b;--green:#123b2e;--paper:#f5e9cf}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#170f09;color:#f6e6bd;font-family:Tahoma,"Noto Naskh Arabic",serif}body{overflow-x:hidden}button,input,select{font:inherit}button{cursor:pointer;color:#f6e2a9;background:linear-gradient(#53391d,#21150c);border:1px solid #b28a3e;border-radius:10px;padding:9px 13px;box-shadow:0 2px 7px #0007}button:active{transform:translateY(1px)}
+#coverScreen{min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at center,#9a7044 0,#382416 54%,#120b07 100%)}
+.cover{width:min(86vw,470px);min-height:min(76vh,680px);padding:26px;border:5px double #d4b15c;border-radius:13px;background:linear-gradient(135deg,#0e392b,#09251d 60%,#123d2e);box-shadow:0 22px 55px #000b,inset 0 0 0 8px #ffffff0a,inset 0 0 0 12px #c8a44c55;display:flex;flex-direction:column;align-items:center;justify-content:space-around;text-align:center;position:relative}
+.cover:before{content:"۞";position:absolute;inset:12px;border:1px solid #d7b85e66;border-radius:7px;display:grid;place-items:start center;padding-top:18px;color:#e2c36f;font-size:28px;pointer-events:none}
+.cover .bism{font-size:19px;color:#e9d79e;margin-top:35px}.cover h1{font-size:clamp(30px,7vw,48px);line-height:1.6;color:#f3dfa0;text-shadow:0 2px 5px #000;margin:12px 0}.cover .sub{font-size:17px;color:#d5c18a}.cover .orn{font-size:34px;color:#d5b45d}.cover .dedication{font-size:16px;line-height:2;color:#f4e4b9;border-top:1px solid #d5b45d88;padding-top:18px;width:90%}.cover .prepared{font-size:16px;color:#f3d783;font-weight:bold}.cover button{font-size:18px;padding:12px 30px;background:linear-gradient(#d7b45b,#8d6724);color:#21170a;border:1px solid #f5df9a;font-weight:bold}
+#reader{display:none;min-height:100svh;background:radial-gradient(ellipse at 50% 35%,#ad8759,#50341e 65%,#160e08);padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e08);border-bottom:2px solid var(--gold);padding:8px 10px;box-shadow:0 5px 18px #0008}.brand{text-align:center;color:var(--gold2);font-weight:bold;font-size:17px;margin-bottom:8px}.toolbar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.toolbar select,.toolbar input{max-width:190px;min-width:0;background:#24170d;color:#f6e8c6;border:1px solid #a98543;border-radius:8px;padding:8px}.toolbar input{width:65px}.toolbar .small{padding:8px 10px}
+.book-stage{height:calc(100svh - 120px);min-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px 10px;perspective:1400px;touch-action:pan-y pinch-zoom}
+.book{width:min(96vw,1180px);aspect-ratio:1.25/1;max-height:100%;position:relative;display:flex;align-items:stretch;filter:drop-shadow(0 18px 20px #0009);transform:rotateX(var(--tilt,-5deg)) scale(var(--zoom,1));transform-origin:center center;transition:transform .15s ease-out}
+.book:before{content:"";position:absolute;inset:-12px -14px -18px;background:linear-gradient(90deg,#1d120b,#62401f 3%,#24150c 7%,#6a4723 50%,#24150c 93%,#674522 97%,#1b1009);border:2px solid #b28b42;border-radius:5px;box-shadow:inset 0 0 0 5px #160d08;z-index:0}
+.page{position:relative;z-index:1;width:50%;height:100%;overflow:hidden;background:var(--paper);border:1px solid #c9ad77;box-shadow:inset 0 0 18px #805b2a22;transform-style:preserve-3d;backface-visibility:hidden}
+.page.right{border-radius:0 5px 5px 0;transform-origin:left center;box-shadow:inset 8px 0 13px #68482020,2px 0 5px #0003}.page.left{border-radius:5px 0 0 5px;transform-origin:right center;box-shadow:inset -8px 0 13px #68482020,-2px 0 5px #0003}
+.page img{width:100%;height:100%;object-fit:fill;display:block;background:#f4e8cf}.page:after{content:"";position:absolute;top:0;bottom:0;width:10px;pointer-events:none}.page.right:after{left:0;background:linear-gradient(90deg,#5a3b1a25,transparent)}.page.left:after{right:0;background:linear-gradient(-90deg,#5a3b1a25,transparent)}
+.spine{position:absolute;z-index:3;top:0;bottom:0;left:50%;width:9px;transform:translateX(-50%);background:linear-gradient(90deg,#765126,#f2d99a 42%,#7d5528 70%,#3a2412);box-shadow:0 0 8px #3b2415;pointer-events:none}
+.page.turn-next{animation:turnNext .48s ease-in forwards}.page.turn-prev{animation:turnPrev .48s ease-in forwards}@keyframes turnNext{0%{transform:rotateY(0)}100%{transform:rotateY(-82deg)}}@keyframes turnPrev{0%{transform:rotateY(0)}100%{transform:rotateY(82deg)}}
+.status{text-align:center;color:#ead49c;font-size:12px;padding:5px}.footer{text-align:center;padding:8px;color:#d7bd82;font-size:13px}.zoom-controls{display:flex;align-items:center;gap:6px}.zoom-controls input{width:85px;accent-color:#d6b45d}.hint{text-align:center;color:#f1dfb7aa;font-size:12px;padding:0 8px 10px}
+@media(max-width:600px){header{padding:7px 6px}.brand{font-size:15px;margin-bottom:6px}.toolbar{gap:4px}.toolbar select{flex:1 1 38%;max-width:none;padding:7px 5px;font-size:12px}.toolbar input{width:48px;padding:7px 3px}.toolbar button{padding:7px 9px;font-size:13px}.book-stage{height:calc(100svh - 160px);min-height:300px;padding:12px 5px}.book{width:96vw;max-height:72vh;aspect-ratio:1.25/1}.spine{width:6px}.zoom-controls input{width:65px}.hint{font-size:11px}}
+@media(orientation:landscape) and (max-height:520px){header{position:relative;padding:4px}.brand{display:none}.book-stage{height:calc(100svh - 75px);min-height:220px;padding:5px}.book{width:min(92vw,1050px);max-height:90svh}.toolbar button,.toolbar select,.toolbar input{padding:4px 7px}}
+</style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">۞</span><span>مصحف أبو يزن<small>القرآن الكريم</small></span></a><div class="top-actions"><button id="installBtn" class="ghost" hidden>تثبيت التطبيق</button><button id="themeBtn" class="icon-btn" aria-label="تبديل المظهر">☼</button></div></header>
-<main>
-<section class="intro"><div class="intro-copy"><span class="eyebrow">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span><h1>رفيقك في تلاوة<br><em>القرآن الكريم</em></h1><p>تجربة قراءة هادئة، وتلاوة صوتية، ومتابعة للآيات أثناء الاستماع.</p><div class="intro-actions"><button id="openReader" class="gold-btn">ابدأ القراءة <span>←</span></button><span class="offline-note"><i></i> يدعم التصفح دون اتصال بعد التحميل</span></div></div><div class="book-scene" aria-label="غلاف مصحف أخضر بتفاصيل ذهبية"><div class="book-shadow"></div><div class="book"><div class="book-border"><div class="ornament">۞</div><div class="book-title">الْقُرْآنُ<br>الْكَرِيمُ</div><div class="book-subtitle">مصحف أبو يزن</div><div class="book-ornament">❧ ❧ ❧</div></div></div></div></section>
-<section id="reader" class="reader-section"><div class="section-heading"><div><span class="eyebrow">المصحف الشريف</span><h2>صفحات التلاوة</h2></div><div class="page-status" id="pageStatus">الصفحة 1</div></div>
-<div class="controls"><label>السورة<select id="surahSelect"><option value="1">الفاتحة</option></select></label><label>القارئ<select id="reciterSelect"><option value="">جارٍ تحميل القراء…</option></select></label><label>الرواية<select id="recitationSelect"><option value="">اختر القارئ أولاً</option></select></label></div>
-<div class="mushaf-wrap"><button class="page-arrow" id="prevPage" aria-label="الصفحة السابقة">‹</button><div class="mushaf" id="mushaf"><article class="qpage" id="pageLeft"><div class="page-decoration"></div><div class="page-text" id="textLeft">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="page-number" id="numberLeft">١</div></article><article class="qpage" id="pageRight"><div class="page-decoration"></div><div class="page-text" id="textRight">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div><div class="page-number" id="numberRight">٢</div></article></div><button class="page-arrow" id="nextPage" aria-label="الصفحة التالية">›</button></div>
-<div class="reader-tools"><button id="prevSurah" class="outline-btn">السورة السابقة</button><span id="surahLabel">سورة الفاتحة</span><button id="nextSurah" class="outline-btn">السورة التالية</button></div>
-</section>
-<section class="listen-panel"><div class="listen-title"><span class="sound-icon">♫</span><div><h2>استمع وتدبّر</h2><p id="audioInfo">اختر القارئ والرواية لبدء التلاوة</p></div></div><audio id="audio" controls preload="none"></audio><div class="audio-actions"><button id="playSurah" class="gold-btn">تشغيل السورة</button><button id="downloadAudio" class="outline-btn">تنزيل السورة للاستماع دون اتصال</button></div><p class="hint" id="audioHint">تتوفر مزامنة تظليل الآيات فقط للتلاوات التي توفر بيانات توقيت موثوقة.</p></section>
-</main>
-<footer><div class="footer-mark">۞</div><strong>إعداد أبو يزن</strong><p>نسألكم الدعاء لأمي بالرحمة والمغفرة، وأن يجعل قبرها روضةً من رياض الجنة.</p><small>هذا مصحف رقمي بنص عثماني، وليس صوراً مطابقة لصفحات مصحف المدينة.</small></footer>
-<div id="toast" role="status" aria-live="polite"></div><script src="./app.js" defer></script>
+<section id="coverScreen"><div class="cover">
+<div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="orn">۞ ۞ ۞</div>
+<div><h1>الْقُرْآنُ الْكَرِيمُ</h1><div class="sub">مصحف المدينة المنورة</div></div><div class="orn">❖</div>
+<div class="dedication">إهداء ودعاء<br>نسألكم الدعاء لأمي بالرحمة والمغفرة، وأن يسكنها الله فسيح جناته.</div>
+<div class="prepared">إعداد أبو يزن</div><button id="openBook">افتح المصحف</button></div></section>
+<section id="reader"><header><div class="brand">📖 مصحف المدينة المنورة · إعداد أبو يزن</div><div class="toolbar">
+<button id="coverBtn" class="small" title="الغلاف">الغلاف</button><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
+<button id="prevPage">❮</button><button id="nextPage">❯</button>
+<select id="reciter" aria-label="القارئ"><option value="Alafasy_128kbps">مشاري العفاسي</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد</option><option value="Husary_128kbps">محمود خليل الحصري</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي</option><option value="MaherAlMuaiqly128kbps">ماهر المعيقلي</option><option value="Sudais_128kbps">عبد الرحمن السديس</option></select>
+<button id="play">▶ تلاوة</button><button id="pause">إيقاف</button>
+<div class="zoom-controls"><button id="zoomOut">−</button><input id="zoom" type="range" min="0.85" max="2.2" step="0.05" value="1"><button id="zoomIn">+</button><button id="tiltDown">إمالة −</button><button id="tiltUp">إمالة +</button></div></div></header>
+<div class="book-stage" id="stage"><div class="book" id="book">
+<div class="page left" id="leftPage"><img id="leftImg" alt="صفحة المصحف اليسرى" loading="eager"></div>
+<div class="page right" id="rightPage"><img id="rightImg" alt="صفحة المصحف اليمنى" loading="eager"></div><div class="spine"></div></div></div>
+<div class="status" id="status">صفحة 1 و2 · اسحب من طرف الصفحة للتقليب</div>
+<div class="hint">يمكنك تقريب المصحف وإبعاده وإمالته، واسحب من حافة الصفحة لقلبها.</div>
+<div class="footer">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</div></section>
+<audio id="audio" preload="none"></audio>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let page=1,zoom=1,tilt=-5,drag=null,turning=false,playing=false,ayahs=[],ayahIndex=0;
+const pageURL=n=>`https://cdn.quran.ws/svg/pages/v2.0.1/hafs-kfqc-1441/${String(n).padStart(3,'0')}.svg`;
+const fallbackURL=n=>`https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/${String(n).padStart(3,'0')}.jpg`;
+function setImg(img,n){img.dataset.page=String(n);img.alt=`صفحة المصحف ${n}`;img.style.opacity='.35';img.onerror=()=>{img.onerror=()=>{img.style.opacity='0';$('status').textContent=`تعذر تحميل صورة الصفحة ${n}؛ تحقق من الاتصال بالإنترنت.`};img.src=fallbackURL(n)};img.onload=()=>img.style.opacity='1';img.src=pageURL(n)}
+function showPage(n,animate=false,dir='next'){page=Math.max(1,Math.min(604,n));const right=page%2===0?Math.max(1,page-1):page;const left=Math.min(604,right+1);
+if(animate&&!turning){turning=true;const moving=dir==='next'?$('rightPage'):$('leftPage');moving.classList.remove('turn-next','turn-prev');void moving.offsetWidth;moving.classList.add(dir==='next'?'turn-next':'turn-prev');setTimeout(()=>{moving.classList.remove('turn-next','turn-prev');turning=false;setImg($('rightImg'),right);setImg($('leftImg'),left)},470)}else{setImg($('rightImg'),right);setImg($('leftImg'),left)}
+$('pageNo').value=page;$('status').textContent=`جارٍ تحميل صفحتي المصحف ${right} و${left}...`;loadAyahs(page)}
+async function loadAyahs(p){try{const r=await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`);const j=await r.json();ayahs=j?.data?.ayahs||[];ayahIndex=0}catch(e){ayahs=[]}}
+function audioURL(a){return `https://everyayah.com/data/${$('reciter').value}/${String(a.surah.number).padStart(3,'0')}${String(a.numberInSurah).padStart(3,'0')}.mp3`}
+async function playCurrent(){if(!ayahs.length)await loadAyahs(page);if(!ayahs.length){$('status').textContent='تعذر تحميل بيانات التلاوة؛ تحقق من الإنترنت';return}const a=ayahs[ayahIndex]||ayahs[0];ayahIndex=ayahs.indexOf(a);$('audio').src=audioURL(a);$('audio').play().then(()=>{$('status').textContent=`تلاوة: ${a.surah.name} · الآية ${a.numberInSurah} · الصفحة ${page}`}).catch(()=>$('status').textContent='تعذر تشغيل الصوت؛ اسمح بتشغيل الصوت من المتصفح')}
+$('audio').addEventListener('ended',()=>{if(!playing)return;ayahIndex++;if(ayahIndex>=ayahs.length){if(page<604){showPage(page+1);setTimeout(()=>{ayahIndex=0;playCurrent()},700)}else playing=false}else playCurrent()});
+$('openBook').onclick=()=>{$('coverScreen').style.display='none';$('reader').style.display='block';showPage(1)};
+$('coverBtn').onclick=()=>{$('audio').pause();playing=false;$('reader').style.display='none';$('coverScreen').style.display='grid'};
+$('prevPage').onclick=()=>{$('audio').pause();playing=false;showPage(page<=2?1:page-2,true,'prev')};
+$('nextPage').onclick=()=>{$('audio').pause();playing=false;showPage(page>=603?604:page+2,true,'next')};
+$('pageNo').onchange=()=>showPage(Number($('pageNo').value)||1);$('play').onclick=()=>{playing=true;playCurrent()};$('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة'};
+function updateTransform(){$('book').style.setProperty('--zoom',zoom);$('book').style.setProperty('--tilt',tilt+'deg');$('zoom').value=zoom}
+$('zoom').oninput=e=>{zoom=Number(e.target.value);updateTransform()};$('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom+.1);updateTransform()};$('zoomOut').onclick=()=>{zoom=Math.max(.85,zoom-.1);updateTransform()};
+$('tiltUp').onclick=()=>{tilt=Math.max(-18,tilt-2);updateTransform()};$('tiltDown').onclick=()=>{tilt=Math.min(8,tilt+2);updateTransform()};
+const stage=$('stage');stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary===false)return;const r=stage.getBoundingClientRect(),x=e.clientX-r.left,edge=Math.max(28,r.width*.09),dir=x>r.width-edge?'next':x<edge?'prev':null;if(dir)drag={x:e.clientX,y:e.clientY,dir,id:e.pointerId}});
+stage.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=drag.dir;drag=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.15){if(d==='next'&&dx<0)$('nextPage').click();else if(d==='prev'&&dx>0)$('prevPage').click()}});
+stage.addEventListener('pointercancel',()=>drag=null);updateTransform();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
 </body></html>
