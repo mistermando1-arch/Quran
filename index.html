@@ -145,8 +145,8 @@ function highlightAyah(a){
  const pageNo=Number(a.page),box=pageNo===page?$('rightSvg'):(viewMode==='spread'&&pageNo===page+1)?$('leftSvg'):null;
  if(!box||box.style.display==='none')return;
  const svg=box.querySelector('svg');if(!svg)return;
- const hit=Array.from(svg.querySelectorAll('path.ayahPolygon')).find(el=>Number(el.getAttribute('surah'))===a.surah.number&&Number(el.getAttribute('ayah'))===a.numberInSurah);
- if(hit){hit.classList.add('active')}else{$('status').textContent='التلاوة تعمل، لكن لم يتم العثور على منطقة تظليل الآية في الصفحة '+pageNo+'.'}
+ const hit=Array.from(svg.querySelectorAll('path.ayahPolygon, path[surah][ayah], path[data-surah][data-ayah]')).find(el=>Number(el.getAttribute('surah')||el.getAttribute('data-surah'))===a.surah.number&&Number(el.getAttribute('ayah')||el.getAttribute('data-ayah'))===a.numberInSurah);
+ if(hit){hit.classList.add('ayahPolygon','active')}else{$('status').textContent='التلاوة تعمل، لكن بيانات مواضع الآيات غير موجودة لهذه الصفحة.'}
 }
 async function playCurrent(){
  if(!ayahs.length)await loadAyahs(page);
