@@ -89,6 +89,57 @@ html,body{background:#100b07}
 .install-help{position:fixed;z-index:30;inset:0;background:#090604dd;display:none;align-items:center;justify-content:center;padding:22px}.install-help.show{display:flex}.install-help-card{width:min(92vw,420px);padding:22px;border:2px solid #d6b45d;border-radius:16px;background:linear-gradient(145deg,#174331,#0b241b);color:#fff0c8;text-align:center;box-shadow:0 18px 50px #000b;line-height:2}.install-help-card h2{color:#f4d98e;margin:0 0 10px}.install-help-card button{margin-top:12px}
 
 .audio-control{display:inline-flex;align-items:center;gap:5px}.audio-mini-icon{font-size:10px;line-height:1;display:inline-block;opacity:.9}.svg-layer .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.15!important;stroke:#b88935!important;stroke-opacity:.22!important;stroke-width:.7!important;filter:drop-shadow(0 0 1px #d5b35d44)}
+
+/* Unified bottom control dock and larger mobile mushaf */
+#reader{display:flex;flex-direction:column;min-height:100dvh}
+#reader>.book-stage{order:1;flex:1 1 auto;min-height:0}
+#reader>.audio-panel{order:2;flex:0 0 auto;margin:0 auto 4px;padding:5px 9px;width:min(96%,760px);border-radius:9px}
+#reader>header{order:3;flex:0 0 auto;position:relative;top:auto;bottom:auto;padding:5px 8px calc(5px + env(safe-area-inset-bottom));z-index:8}
+#reader>.status,#reader>.hint,#reader>.footer{display:none!important}
+#reader>header .brand{display:none}
+#reader>header .toolbar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+#reader>header .toolbar button,#reader>header .toolbar select,#reader>header .toolbar input{font-size:11px;min-height:29px;padding:4px 7px;border-radius:7px}
+#reader>header .toolbar label{font-size:10px;color:#e9d7ae}
+#reader>header .toolbar .page-nav{gap:3px}
+#reader>header .toolbar .page-nav button{min-width:48px}
+#reader>header .toolbar select{max-width:180px}
+#reader>header .toolbar .zoom-controls{gap:3px}
+#reader>header .toolbar .zoom-controls input{width:66px;min-height:18px;padding:0}
+#reader>header .toolbar .zoom-controls button{min-width:28px}
+#reader>.audio-panel .audio-meta{font-size:10px;line-height:1.4}
+#reader>.audio-panel #audioSeek{height:13px;margin:1px 0}
+#reader>.audio-panel .audio-track-note{display:none}
+#reader>.audio-panel .audio-settings{gap:8px;margin-top:2px;font-size:10px}
+#reader>.audio-panel .audio-settings input{width:58px}
+#reader>.audio-panel .audio-settings select{font-size:10px;padding:2px}
+.page .svg-layer{mix-blend-mode:normal!important}
+.svg-layer svg{overflow:visible}
+.svg-layer path.ayahPolygon.active{fill:#ffd45f!important;fill-opacity:.34!important;stroke:#a66b12!important;stroke-opacity:.65!important;stroke-width:1.35!important;filter:none!important}
+@media(max-width:600px){
+ #reader{height:100svh;height:100dvh;min-height:0;overflow:hidden}
+ #reader>.book-stage{padding:3px 2px 0;overflow:hidden}
+ #reader>.book-stage .book{width:98vw;max-height:100%;filter:drop-shadow(0 8px 10px #0009)}
+ #reader>.book-stage .book.single-page{width:min(98vw,calc((100dvh - 155px)*.70));max-height:calc(100dvh - 150px);aspect-ratio:.70/1}
+ #reader>.book-stage .book:not(.single-page){width:98vw;max-height:calc(100dvh - 205px);aspect-ratio:1.25/1}
+ #reader>.audio-panel{width:calc(100% - 8px);padding:3px 7px;margin:0 4px 2px}
+ #reader>.audio-panel .audio-settings label:first-child{display:none}
+ #reader>header{padding:3px 4px calc(4px + env(safe-area-inset-bottom))}
+ #reader>header .toolbar{gap:3px;row-gap:3px}
+ #reader>header .toolbar button,#reader>header .toolbar select,#reader>header .toolbar input{font-size:10px;min-height:27px;padding:3px 5px}
+ #reader>header .toolbar .page-nav button{min-width:42px}
+ #reader>header .toolbar select#reciter{max-width:125px;width:125px}
+ #reader>header .toolbar select#viewMode{max-width:82px;width:82px}
+ #reader>header .toolbar input#pageNo{width:40px}
+ #reader>header .toolbar .zoom-controls input{width:44px}
+ #reader>header .toolbar #downloadSurah{display:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #reader>.audio-panel .audio-settings{display:none}
+ #reader>.audio-panel #audioSeek{height:10px}
+ #reader>header .toolbar button,#reader>header .toolbar select,#reader>header .toolbar input{min-height:23px;padding:2px 4px}
+ #reader>.book-stage .book.single-page{max-height:calc(100dvh - 105px)}
+ #reader>.book-stage .book:not(.single-page){max-height:calc(100dvh - 115px)}
+}
 </style>
 </head>
 <body>
@@ -119,7 +170,7 @@ let page=1,zoom=1,tilt=-2,panX=0,panY=0,drag=null,playing=false,ayahs=[],ayahInd
 let savedReading={page:1,viewMode:viewMode};
 try{const stored=JSON.parse(localStorage.getItem('aboYazanQuranReading')||'null');if(stored&&Number.isFinite(Number(stored.page)))savedReading.page=Math.max(1,Math.min(604,Math.floor(Number(stored.page))));if(stored&&['single','spread'].includes(stored.viewMode))savedReading.viewMode=stored.viewMode;viewMode=savedReading.viewMode}catch(_){}
 function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stringify({page:page,viewMode:viewMode,savedAt:Date.now()}))}catch(_){}}
-const pageURL=n=>'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/'+String(n).padStart(3,'0')+'.svg';
+const pageURL=n=>'https://raw.githubusercontent.com/quran-ws/quran-svg/main/mushafs/hafs/kfgqpc-1441/svg/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
  const svgBox=$(img.id==='rightImg'?'rightSvg':'leftSvg');svgBox.dataset.page=String(n);svgBox.innerHTML='';svgBox.style.display='none';img.style.display='block';img.dataset.page=String(n);img.alt='صفحة المصحف '+n;img.style.opacity='.25';
@@ -148,6 +199,21 @@ async function loadAyahs(p){
  catch(e){if(token===loadToken){$('play').disabled=false;$('status').textContent='تعذر تحميل بيانات الآيات؛ تحقق من الإنترنت ثم أعد المحاولة.'}return []}
 }
 function audioURL(a){return 'https://everyayah.com/data/'+$('reciter').value+'/'+String(a.surah.number).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3'}
+function audioFallbackURL(a){
+ const editions={
+  Husary_128kbps:'ar.husary',Husary_128kbps_Mujawwad:'ar.husarymujawwad',
+  Abdul_Basit_Murattal_192kbps:'ar.abdulbasitmurattal',Abdul_Basit_Mujawwad_128kbps:'ar.abdulbasitmujawwad',
+  Minshawy_Murattal_128kbps:'ar.minshawi',Minshawy_Mujawwad_192kbps:'ar.minshawimujawwad',
+  MaherAlMuaiqly128kbps:'ar.mahermuaiqly',Sudais_128kbps:'ar.sudais',Shuraim_128kbps:'ar.shuraim',
+  Hudhaify_128kbps:'ar.hudhaify',Ghamadi_40kbps:'ar.ghamadi',
+  Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net:'ar.ajamy',Hani_Rifai_192kbps:'ar.hanirifai',
+  Fares_Abbad_64kbps:'ar.faresabbad',Ali_Jaber_64kbps:'ar.alijaber',
+  Muhammad_Ayyoub_128kbps:'ar.muhammadayyoub',Muhammad_Jibreel_128kbps:'ar.muhammadjibreel',
+  Alafasy_128kbps:'ar.alafasy'
+ };
+ const edition=editions[$('reciter').value]||'ar.alafasy';
+ return 'https://cdn.islamic.network/quran/audio/128/'+edition+'/'+a.number+'.mp3';
+}
 function highlightAyah(a){
  currentAyah=a;
  document.querySelectorAll('.svg-layer path.ayahPolygon.active').forEach(el=>{
@@ -200,7 +266,7 @@ async function playCurrent(){
  let a=ayahs[ayahIndex];if(!a){playing=false;return}
  const targetPage=normalizePage(a.page);
  if(targetPage!==page){await showPage(targetPage);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
- const audio=$('audio');audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);
+ const audio=$('audio');audio.dataset.fallbackTried='0';audio.dataset.ayahNumber=String(a.number);audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);
  try{await audio.play();highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent='تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent='تعذر تحميل ملف هذا القارئ. تحقق من الاتصال أو اختر قارئاً آخر.'}
 }
@@ -242,8 +308,19 @@ $('downloadSurah').onclick=async()=>{
  }catch(e){$('status').textContent='تعذر الحفظ: '+(e&&e.message?e.message:'المتصفح لم يسمح بالتخزين')+'. جرّب متصفحاً يدعم التخزين أو وفر مساحة.'}
  finally{btn.disabled=false;btn.textContent=old}
 };
-$('audio').addEventListener('error',()=>{if(playing){playing=false;$('status').textContent='تعذر تشغيل ملف التلاوة. تأكد من اتصال الإنترنت، وأعد الضغط على تشغيل أو اختر قارئاً آخر.'}});
-$('audio').addEventListener('playing',()=>{$('status').textContent='التلاوة تعمل الآن · '+$('reciter').selectedOptions[0].text});
+$('audio').addEventListener('error',()=>{
+ const audio=$('audio');if(!playing)return;
+ if(audio.dataset.fallbackTried!=='1'&&currentAyah){
+  audio.dataset.fallbackTried='1';const fallback=audioFallbackURL(currentAyah);
+  $('status').textContent='نجرب خادم صوت بديل للقارئ…';
+  audio.src=fallback;
+  const attempt=audio.play();
+  if(attempt&&attempt.catch)attempt.catch(()=>{playing=false;$('status').textContent='تعذر تشغيل الصوت على هذا الجهاز أو من مصدر الصوت. جرّب متصفحاً آخر أو قارئاً آخر.'});
+  return;
+ }
+ playing=false;$('status').textContent='تعذر تشغيل الصوت. تحقق من الاتصال، أو جرّب قارئاً آخر.';
+});
+$('audio').addEventListener('playing',()=>{if(currentAyah)highlightAyah(currentAyah);$('status').textContent='التلاوة تعمل الآن · '+$('reciter').selectedOptions[0].text});
 $('audio').addEventListener('ended',async()=>{
  if(!playing)return;ayahIndex++;
  if(ayahIndex>=ayahs.length){
