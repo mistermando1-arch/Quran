@@ -87,6 +87,8 @@ html,body{background:#100b07}
  .cover .install-app{font-size:16px;padding:11px 18px;margin:8px 0 2px;background:linear-gradient(#f5e5b0,#c49b48);box-shadow:0 4px 16px #0008}.install-hint{max-width:330px;font-size:12px;line-height:1.8;color:#f5e8c8;margin-bottom:6px}
 .svg-layer .ayahPolygon.active,.svg-layer svg .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.16!important;stroke:#b88935!important;stroke-opacity:.35!important;stroke-width:1.2!important;filter:drop-shadow(0 0 2px #d5b35d55)}
 .install-help{position:fixed;z-index:30;inset:0;background:#090604dd;display:none;align-items:center;justify-content:center;padding:22px}.install-help.show{display:flex}.install-help-card{width:min(92vw,420px);padding:22px;border:2px solid #d6b45d;border-radius:16px;background:linear-gradient(145deg,#174331,#0b241b);color:#fff0c8;text-align:center;box-shadow:0 18px 50px #000b;line-height:2}.install-help-card h2{color:#f4d98e;margin:0 0 10px}.install-help-card button{margin-top:12px}
+
+.audio-control{display:inline-flex;align-items:center;gap:5px}.audio-mini-icon{font-size:10px;line-height:1;display:inline-block;opacity:.9}.svg-layer .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.15!important;stroke:#b88935!important;stroke-opacity:.22!important;stroke-width:.7!important;filter:drop-shadow(0 0 1px #d5b35d44)}
 </style>
 </head>
 <body>
@@ -100,7 +102,7 @@ html,body{background:#100b07}
 <select id="reciter" aria-label="القارئ">
 <option value="Husary_128kbps">محمود خليل الحصري</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد (مرتل)</option><option value="Abdul_Basit_Mujawwad_128kbps">عبد الباسط عبد الصمد (مجود)</option><option value="Husary_128kbps_Mujawwad">الحصري (مجود)</option><option value="Husary_Muallim_128kbps">الحصري (معلم)</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي (مرتل)</option><option value="Minshawy_Mujawwad_192kbps">المنشاوي (مجود)</option><option value="MaherAlMuaiqly128kbps">ماهر المعيقلي</option><option value="Sudais_128kbps">عبد الرحمن السديس</option><option value="Shuraim_128kbps">سعود الشريم</option><option value="Hudhaify_128kbps">علي بن عبد الرحمن الحذيفي</option><option value="Ghamadi_40kbps">سعد الغامدي</option><option value="Abu_Bakr_Ash-Shaatree_128kbps">أبو بكر الشاطري</option><option value="Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net">أحمد بن علي العجمي</option><option value="Hani_Rifai_192kbps">هاني الرفاعي</option><option value="Abdullaah_3awwaad_Al-Juhaynee_128kbps">عبد الله عواد الجهني</option><option value="Fares_Abbad_64kbps">فارس عباد</option><option value="Ali_Jaber_64kbps">علي جابر</option><option value="Ayman_Sowaid_64kbps">أيمن سويد</option><option value="Akram_AlAlaqimy_128kbps">أكرم العلاقمي</option><option value="Ali_Hajjaj_AlSuesy_128kbps">علي حجاج السويسي</option><option value="Ahmed_Neana_128kbps">أحمد نعينع</option><option value="Muhammad_Ayyoub_128kbps">محمد أيوب</option><option value="Muhammad_Jibreel_128kbps">محمد جبريل</option><option value="Mostafa_Ismail_128kbps">مصطفى إسماعيل</option><option value="Mahmoud_Ali_Al_Banna_128kbps">محمود علي البنا</option><option value="Nasser_Alqatami_128kbps">ناصر القطامي</option><option value="Yasser_Ad-Dussary_128kbps">ياسر الدوسري</option><option value="Salah_Al_Budair_128kbps">صلاح البدير</option><option value="Saad_Al-Ghamdi_64kbps">سعد الغامدي (64)</option><option value="Bandar_Baleela_128kbps">بندر بليلة</option><option value="Khalifa_Al_Tunaiji_64kbps">خليفة الطنيجي</option><option value="Sahl_Yasin_128kbps">سهل ياسين</option><option value="Abdullah_Matroud_128kbps">عبد الله المطرود</option><option value="Ibrahim_Akhdar_32kbps">إبراهيم الأخضر</option><option value="Alafasy_128kbps">مشاري راشد العفاسي</option>
 </select>
-<button id="play">▶ تلاوة</button><button id="pause">إيقاف</button><button id="downloadSurah">حفظ السورة</button><button id="fullscreenBtn" class="fullscreen-btn">⛶ ملء الشاشة</button>
+<button id="play" class="audio-control"><span class="audio-mini-icon" aria-hidden="true">🔊</span><span>تلاوة</span></button><button id="pause" class="audio-control"><span class="audio-mini-icon" aria-hidden="true">🔇</span><span>إيقاف</span></button><button id="downloadSurah">حفظ السورة</button><button id="fullscreenBtn" class="fullscreen-btn">⛶ ملء الشاشة</button>
 <div class="zoom-controls"><button id="zoomOut">−</button><input id="zoom" type="range" min="0.7" max="2.4" step="0.05" value="1"><button id="zoomIn">+</button><button id="tiltDown">إمالة −</button><button id="tiltUp">إمالة +</button></div></div></header>
 <div class="book-stage" id="stage"><div class="wooden-stand" aria-hidden="true"><div class="stand-top"></div><div class="stand-leg left"></div><div class="stand-leg right"></div></div><div class="book" id="book">
 <div class="page left" id="leftPage"><img id="leftImg" alt="صفحة المصحف اليسرى" loading="eager"><div class="svg-layer" id="leftSvg"></div></div>
@@ -145,21 +147,29 @@ async function loadAyahs(p){
 function audioURL(a){return 'https://everyayah.com/data/'+$('reciter').value+'/'+String(a.surah.number).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3'}
 function highlightAyah(a){
  currentAyah=a;
- document.querySelectorAll('.svg-layer .ayahPolygon.active').forEach(el=>{el.classList.remove('active');['fill','fill-opacity','stroke','stroke-opacity'].forEach(k=>el.style.removeProperty(k))});
+ document.querySelectorAll('.svg-layer .active').forEach(el=>{el.classList.remove('active');['fill','fill-opacity','stroke','stroke-opacity','stroke-width','filter'].forEach(k=>el.style.removeProperty(k))});
  $('audioAyahLabel').textContent='سورة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text;
  const pageNo=Number(a.page),rightNo=Number($('rightSvg').dataset.page),leftNo=Number($('leftSvg').dataset.page);
  const box=rightNo===pageNo?$('rightSvg'):(viewMode==='spread'&&leftNo===pageNo)?$('leftSvg'):null;
- if(!box||box.style.display==='none')return;
- const svg=box.querySelector('svg');if(!svg)return;
- const hit=Array.from(svg.querySelectorAll('.ayahPolygon')).find(el=>Number(el.getAttribute('surah'))===Number(a.surah.number)&&Number(el.getAttribute('ayah'))===Number(a.numberInSurah));
- if(hit){hit.classList.add('active');hit.style.setProperty('fill','#e5bc59','important');hit.style.setProperty('fill-opacity','.16','important');hit.style.setProperty('stroke','#b88935','important');hit.style.setProperty('stroke-opacity','.35','important')}else{$('status').textContent='لم يُعثر على موضع الآية في طبقة التظليل لهذه الصفحة.'}
+ if(!box||box.style.display==='none')return false;
+ const svg=box.querySelector('svg');if(!svg)return false;
+ const candidates=Array.from(svg.querySelectorAll('[surah][ayah],[data-surah][data-ayah],[data-surah-number][data-ayah-number],.ayahPolygon,[id]'));
+ const hit=candidates.find(el=>{
+  const surah=el.getAttribute('surah')||el.getAttribute('data-surah')||el.getAttribute('data-surah-number')||el.getAttribute('data-sura');
+  const ayah=el.getAttribute('ayah')||el.getAttribute('data-ayah')||el.getAttribute('data-ayah-number')||el.getAttribute('data-aya');
+  if(surah!==null&&ayah!==null)return Number(surah)===Number(a.surah.number)&&Number(ayah)===Number(a.numberInSurah);
+  const id=el.id||'';const m=id.match(/(?:surah|sura|s)[-_]?(\\d{1,3})[^0-9]+(?:ayah|aya|a)[-_]?(\\d{1,3})/i);
+  return !!m&&Number(m[1])===Number(a.surah.number)&&Number(m[2])===Number(a.numberInSurah);
+ });
+ if(hit){hit.classList.add('ayahPolygon','active');hit.style.setProperty('fill','#e5bc59','important');hit.style.setProperty('fill-opacity','.15','important');hit.style.setProperty('stroke','#b88935','important');hit.style.setProperty('stroke-opacity','.22','important');hit.style.setProperty('stroke-width','.7','important');return true}
+ $('status').textContent='التلاوة مستمرة؛ تعذر تحديد موضع هذه الآية في ملف الصفحة.';return false;
 }
 async function playCurrent(){
  if(!ayahs.length)await loadAyahs(page);
  if(!ayahs.length){$('status').textContent='بيانات الآيات غير متاحة حالياً.';playing=false;return}
  let a=ayahs[ayahIndex];if(!a){playing=false;return}
- const spreadStart=normalizePage(a.page);
- if(spreadStart!==page){await showPage(spreadStart);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
+ const targetPage=normalizePage(a.page);
+ if(targetPage!==page){await showPage(targetPage);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
  const audio=$('audio');audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);
  try{await audio.play();highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent='تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent='تعذر تحميل ملف هذا القارئ. تحقق من الاتصال أو اختر قارئاً آخر.'}
@@ -220,7 +230,7 @@ $('viewMode').value=viewMode;
 $('viewMode').onchange=e=>{const oldPage=page;viewMode=e.target.value;playing=false;$('audio').pause();showPage(oldPage)};
 $('pageNo').onchange=()=>{playing=false;$('audio').pause();showPage($('pageNo').value)};
 $('play').onclick=()=>{if(playing)return;if(!ayahs.length){$('status').textContent='انتظر اكتمال تحميل بيانات الصفحة ثم اضغط تشغيل مرة أخرى.';return}playing=true;playCurrent()};
-$('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة'};
+$('pause').onclick=()=>{$('audio').pause();playing=false;$('status').textContent='التلاوة متوقفة';$('audioAyahLabel').textContent='التلاوة متوقفة';};
 function updateTransform(){const b=$('book');b.style.setProperty('--zoom',zoom);b.style.setProperty('--tilt',tilt+'deg');const value='rotateX('+tilt+'deg) scale('+zoom+')';b.style.transform=value;b.style.webkitTransform=value;$('zoom').value=zoom}
 $('zoom').oninput=e=>{zoom=Number(e.target.value);updateTransform()};
 $('zoomIn').onclick=()=>{zoom=Math.min(2.4,zoom+.1);updateTransform()};
