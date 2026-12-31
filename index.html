@@ -48,7 +48,7 @@ header{position:sticky;top:0;z-index:5;background:linear-gradient(#382514,#160e0
 .toolbar button:focus-visible,.toolbar input:focus-visible,.toolbar select:focus-visible{outline:2px solid #ffe39a;outline-offset:2px}
 @media(max-width:600px){.cover-meta{flex-direction:column;gap:7px}.cover-meta .dedication{font-size:12px}.book-stage{height:calc(100svh - 178px);min-height:330px;padding:16px 7px}.book{width:94vw;aspect-ratio:1.16/1;max-height:78vh}.cover-meta .prepared{font-size:14px}.cover-meta .dedication{font-size:12px}}
 
-.svg-layer{position:absolute;inset:0;z-index:2;display:none;background:var(--paper);pointer-events:none}.svg-layer svg{width:100%;height:100%;display:block}.svg-layer .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.42!important;stroke:#a87822!important;stroke-width:1.1!important}
+.svg-layer{position:absolute;inset:0;z-index:2;display:none;background:var(--paper);pointer-events:none}.svg-layer svg{width:100%;height:100%;display:block}.svg-layer .ayahPolygon.active{fill:#e5bc59!important;fill-opacity:.10!important;stroke:#a87822!important;stroke-opacity:.10!important;stroke-width:.7!important}
 
 html,body{background:#100b07}
 #reader{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 12%,#87613d 0,#382417 43%,#100a06 100%);overflow:hidden}
@@ -69,6 +69,17 @@ html,body{background:#100b07}
 @media(max-width:600px){.book-stage{min-height:360px;height:calc(100svh - 210px);padding-bottom:92px}.book{width:94vw;max-height:calc(100% - 78px);aspect-ratio:1.18/1}.wooden-stand{width:83vw;height:80px;bottom:3px}.stand-top{height:38px}.stand-leg{height:48px;top:28px}.audio-panel{padding:7px 10px}.audio-meta{font-size:11px}}
 @media(orientation:landscape) and (max-height:520px){.book-stage{min-height:240px;height:calc(100svh - 160px);padding-bottom:65px}.wooden-stand{height:65px}.stand-top{height:30px}.stand-leg{height:35px;top:22px}}
 
+
+/* Final layout refinements: clear dedication and correct RTL page turn */
+.cover-meta{margin-top:38px;min-height:88px;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:12px 12px 14px;background:linear-gradient(135deg,#071d17aa,#16463266);border:1px solid #e0c47799;border-radius:9px;box-shadow:0 5px 18px #0005;z-index:2}
+.cover-meta .prepared{font-size:17px;line-height:1.7}
+.cover-meta .dedication{display:block;width:100%;font-size:clamp(16px,3.2vw,21px);font-weight:900;line-height:1.9;white-space:normal;text-align:center;color:#fff5d8;text-shadow:0 2px 5px #000,0 0 9px #000}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand .page-dua{font-size:14px;font-weight:900;color:#fff0c2;text-shadow:0 1px 4px #000;padding-inline-start:10px;border-inline-start:1px solid #d6b45d88}
+.turn-sheet.next{left:0;right:auto;transform-origin:right center}
+.turn-sheet.prev{right:0;left:auto;transform-origin:left center}
+@media(max-width:600px){.cover-meta{margin-top:38px;gap:5px;padding:10px}.cover-meta .dedication{font-size:16px}.brand{justify-content:center;gap:4px}.brand .page-dua{font-size:12px;border:0;padding:0;width:100%;text-align:center}}
+
 </style>
 </head>
 <body>
@@ -76,11 +87,11 @@ html,body{background:#100b07}
 <div class="cover-meta"><div class="prepared">فكرة وإعداد أبو يزن</div><div class="dedication">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</div></div><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="orn">۞ ۞ ۞</div>
 <div><h1>الْقُرْآنُ الْكَرِيمُ</h1><div class="sub">مصحف المدينة المنورة</div></div><div class="orn">❖</div>
 <div class="dedication">مصحف المدينة المنورة · رواية حفص عن عاصم</div><button id="openBook">افتح المصحف</button></div></section>
-<section id="reader"><header><div class="brand">📖 القرآن الكريم <span>· فكرة وإعداد أبو يزن</span></div><div class="toolbar">
+<section id="reader"><header><div class="brand">📖 القرآن الكريم <span>· فكرة وإعداد أبو يزن</span><span class="page-dua">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</span></div><div class="toolbar">
 <button id="coverBtn" class="small" title="الغلاف">الغلاف</button><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
 <button id="prevPage">❮</button><button id="nextPage">❯</button>
 <select id="reciter" aria-label="القارئ">
-<option value="Alafasy_128kbps">مشاري راشد العفاسي</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد (مرتل)</option><option value="Abdul_Basit_Mujawwad_128kbps">عبد الباسط عبد الصمد (مجود)</option><option value="Husary_128kbps">محمود خليل الحصري</option><option value="Husary_128kbps_Mujawwad">الحصري (مجود)</option><option value="Husary_Muallim_128kbps">الحصري (معلم)</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي (مرتل)</option><option value="Minshawy_Mujawwad_192kbps">المنشاوي (مجود)</option><option value="MaherAlMuaiqly128kbps">ماهر المعيقلي</option><option value="Sudais_128kbps">عبد الرحمن السديس</option><option value="Shuraim_128kbps">سعود الشريم</option><option value="Hudhaify_128kbps">علي بن عبد الرحمن الحذيفي</option><option value="Ghamadi_40kbps">سعد الغامدي</option><option value="Abu_Bakr_Ash-Shaatree_128kbps">أبو بكر الشاطري</option><option value="Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net">أحمد بن علي العجمي</option><option value="Hani_Rifai_192kbps">هاني الرفاعي</option><option value="Abdullaah_3awwaad_Al-Juhaynee_128kbps">عبد الله عواد الجهني</option><option value="Fares_Abbad_64kbps">فارس عباد</option><option value="Ali_Jaber_64kbps">علي جابر</option><option value="Ayman_Sowaid_64kbps">أيمن سويد</option><option value="Akram_AlAlaqimy_128kbps">أكرم العلاقمي</option><option value="Ali_Hajjaj_AlSuesy_128kbps">علي حجاج السويسي</option><option value="Ahmed_Neana_128kbps">أحمد نعينع</option><option value="Muhammad_Ayyoub_128kbps">محمد أيوب</option><option value="Muhammad_Jibreel_128kbps">محمد جبريل</option><option value="Mostafa_Ismail_128kbps">مصطفى إسماعيل</option><option value="Mahmoud_Ali_Al_Banna_128kbps">محمود علي البنا</option><option value="Nasser_Alqatami_128kbps">ناصر القطامي</option><option value="Yasser_Ad-Dussary_128kbps">ياسر الدوسري</option><option value="Salah_Al_Budair_128kbps">صلاح البدير</option><option value="Saad_Al-Ghamdi_64kbps">سعد الغامدي (64)</option><option value="Bandar_Baleela_128kbps">بندر بليلة</option><option value="Khalifa_Al_Tunaiji_64kbps">خليفة الطنيجي</option><option value="Sahl_Yasin_128kbps">سهل ياسين</option><option value="Abdullah_Matroud_128kbps">عبد الله المطرود</option><option value="Ibrahim_Akhdar_32kbps">إبراهيم الأخضر</option>
+<option value="Husary_128kbps">محمود خليل الحصري</option><option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد (مرتل)</option><option value="Abdul_Basit_Mujawwad_128kbps">عبد الباسط عبد الصمد (مجود)</option><option value="Husary_128kbps_Mujawwad">الحصري (مجود)</option><option value="Husary_Muallim_128kbps">الحصري (معلم)</option><option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي (مرتل)</option><option value="Minshawy_Mujawwad_192kbps">المنشاوي (مجود)</option><option value="MaherAlMuaiqly128kbps">ماهر المعيقلي</option><option value="Sudais_128kbps">عبد الرحمن السديس</option><option value="Shuraim_128kbps">سعود الشريم</option><option value="Hudhaify_128kbps">علي بن عبد الرحمن الحذيفي</option><option value="Ghamadi_40kbps">سعد الغامدي</option><option value="Abu_Bakr_Ash-Shaatree_128kbps">أبو بكر الشاطري</option><option value="Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net">أحمد بن علي العجمي</option><option value="Hani_Rifai_192kbps">هاني الرفاعي</option><option value="Abdullaah_3awwaad_Al-Juhaynee_128kbps">عبد الله عواد الجهني</option><option value="Fares_Abbad_64kbps">فارس عباد</option><option value="Ali_Jaber_64kbps">علي جابر</option><option value="Ayman_Sowaid_64kbps">أيمن سويد</option><option value="Akram_AlAlaqimy_128kbps">أكرم العلاقمي</option><option value="Ali_Hajjaj_AlSuesy_128kbps">علي حجاج السويسي</option><option value="Ahmed_Neana_128kbps">أحمد نعينع</option><option value="Muhammad_Ayyoub_128kbps">محمد أيوب</option><option value="Muhammad_Jibreel_128kbps">محمد جبريل</option><option value="Mostafa_Ismail_128kbps">مصطفى إسماعيل</option><option value="Mahmoud_Ali_Al_Banna_128kbps">محمود علي البنا</option><option value="Nasser_Alqatami_128kbps">ناصر القطامي</option><option value="Yasser_Ad-Dussary_128kbps">ياسر الدوسري</option><option value="Salah_Al_Budair_128kbps">صلاح البدير</option><option value="Saad_Al-Ghamdi_64kbps">سعد الغامدي (64)</option><option value="Bandar_Baleela_128kbps">بندر بليلة</option><option value="Khalifa_Al_Tunaiji_64kbps">خليفة الطنيجي</option><option value="Sahl_Yasin_128kbps">سهل ياسين</option><option value="Abdullah_Matroud_128kbps">عبد الله المطرود</option><option value="Ibrahim_Akhdar_32kbps">إبراهيم الأخضر</option><option value="Alafasy_128kbps">مشاري راشد العفاسي</option>
 </select>
 <button id="play">▶ تلاوة</button><button id="pause">إيقاف</button><button id="downloadSurah">حفظ السورة</button><button id="fullscreenBtn" class="fullscreen-btn">⛶ ملء الشاشة</button>
 <div class="zoom-controls"><button id="zoomOut">−</button><input id="zoom" type="range" min="0.7" max="2.4" step="0.05" value="1"><button id="zoomIn">+</button><button id="tiltDown">إمالة −</button><button id="tiltUp">إمالة +</button></div></div></header>
@@ -108,7 +119,7 @@ function showPage(n){
  page=normalizePage(n);const left=page+1;
  setImg($('rightImg'),page);setImg($('leftImg'),left);
  $('pageNo').value=page;$('status').textContent='الصفحتان '+page+' و'+left+' · مصحف المدينة المنورة';
- loadAyahs(page);
+ return loadAyahs(page);
 }
 async function fetchPage(n){
  const r=await fetch('https://api.alquran.cloud/v1/page/'+n+'/quran-uthmani',{cache:'force-cache'});
@@ -136,7 +147,7 @@ async function playCurrent(){
  if(!ayahs.length){$('status').textContent='بيانات الآيات غير متاحة حالياً.';playing=false;return}
  let a=ayahs[ayahIndex];if(!a){playing=false;return}
  const spreadStart=normalizePage(a.page);
- if(spreadStart!==page){await loadAyahs(spreadStart);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
+ if(spreadStart!==page){await showPage(spreadStart);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
  const audio=$('audio');audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);audio.load();
  try{await audio.play();highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent='تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent='تعذر تحميل ملف هذا القارئ. تحقق من الاتصال أو اختر قارئاً آخر.'}
@@ -205,7 +216,7 @@ $('stage').addEventListener('wheel',e=>{if(!$('reader').contains(e.target))retur
 function finishTurn(commit){
  if(!drag)return;const d=drag;drag=null;turning=true;const sheet=d.sheet;
  sheet.style.transition='transform .28s ease';
- if(commit){sheet.style.transform=d.dir==='next'?'rotateY(-180deg)':'rotateY(180deg)';}
+ if(commit){sheet.style.transform=d.dir==='next'?'rotateY(180deg)':'rotateY(-180deg)';}
  else sheet.style.transform='rotateY(0deg)';
  setTimeout(()=>{sheet.remove();$('stage').classList.remove('is-dragging');if(commit){showPage(page+(d.dir==='next'?2:-2))}turning=false},300);
 }
@@ -213,11 +224,11 @@ function beginTurn(e){
  if(turning||drag)return;
  const rect=$('book').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,edge=Math.max(30,Math.min(82,rect.width*.10));
  if(x<0||x>rect.width||y<0||y>rect.height)return;
- let dir=null;if(x>rect.width-edge&&page<603)dir='next';else if(x<edge&&page>1)dir='prev';if(!dir)return;
+ let dir=null;if(x<edge&&page<603)dir='next';else if(x>rect.width-edge&&page>1)dir='prev';if(!dir)return;
  const sheet=document.createElement('div');sheet.className='turn-sheet '+dir;
  const front=document.createElement('div');front.className='turn-face front';const back=document.createElement('div');back.className='turn-face back';
  const fi=document.createElement('img'),bi=document.createElement('img');
- fi.src=dir==='next'?pageURL(page):pageURL(page+1);bi.src=dir==='next'?pageURL(page+2):pageURL(page-1);
+ fi.src=dir==='next'?pageURL(page+1):pageURL(page);bi.src=dir==='next'?pageURL(page+2):pageURL(page-1);
  front.appendChild(fi);back.appendChild(bi);sheet.append(front,back);$('book').appendChild(sheet);
  drag={x:e.clientX,y:e.clientY,dir,sheet,id:e.pointerId,moved:false};$('stage').classList.add('is-dragging');
  try{$('stage').setPointerCapture(e.pointerId)}catch(_){}
@@ -227,11 +238,11 @@ $('stage').addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
  const rect=$('book').getBoundingClientRect(),progress=Math.max(0,Math.min(1,Math.abs(dx)/(rect.width*.42)));
- const angle=(drag.dir==='next'?-1:1)*progress*155;drag.sheet.style.transform='rotateY('+angle+'deg)';drag.moved=true;
+ const angle=(drag.dir==='next'?1:-1)*progress*155;drag.sheet.style.transform='rotateY('+angle+'deg)';drag.moved=true;
 });
 $('stage').addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- const valid=drag.dir==='next'?dx<-35&&Math.abs(dx)>Math.abs(dy)*.8:dx>35&&Math.abs(dx)>Math.abs(dy)*.8;
+ const valid=drag.dir==='next'?dx>35&&Math.abs(dx)>Math.abs(dy)*.8:dx<-35&&Math.abs(dx)>Math.abs(dy)*.8;
  finishTurn(valid);
 });
 $('stage').addEventListener('pointercancel',()=>finishTurn(false));
