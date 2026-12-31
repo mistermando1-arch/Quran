@@ -242,6 +242,25 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
 #stage .svg-layer path.ayahPolygon{pointer-events:all;cursor:pointer;touch-action:none}
 #stage .page img{pointer-events:none;-webkit-user-drag:none;user-select:none}
 
+
+/* Prominent dedication banner shown above the controls on every reader page */
+#reader>header .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0 auto 9px;padding:5px 8px 8px;max-width:1100px;border-bottom:1px solid #d6b45d66}
+#reader>header .brand .brand-title{font-size:clamp(23px,3vw,34px);font-weight:900;line-height:1.35;color:#f4d98f;text-shadow:0 2px 5px #000,0 0 12px #c99b3c55;letter-spacing:.15px}
+#reader>header .brand .page-dua{display:block;width:100%;font-size:clamp(16px,2vw,22px);font-weight:800;line-height:1.65;color:#fff2cf;text-align:center;text-shadow:0 2px 5px #000;padding:0;border:0}
+#reader>.book-stage{height:calc(100dvh - 165px)}
+@media(max-width:600px){
+ #reader>header .brand{gap:2px;margin-bottom:7px;padding:3px 4px 6px}
+ #reader>header .brand .brand-title{font-size:clamp(21px,6vw,27px)}
+ #reader>header .brand .page-dua{font-size:clamp(14px,4vw,18px);line-height:1.55}
+ #reader>.book-stage{height:calc(100dvh - 195px);min-height:260px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #reader>header .brand{display:flex;margin-bottom:3px;padding:1px 4px 3px}
+ #reader>header .brand .brand-title{font-size:19px;line-height:1.2}
+ #reader>header .brand .page-dua{font-size:13px;line-height:1.3}
+ #reader>.book-stage{height:calc(100dvh - 110px);min-height:190px}
+}
+
 </style>
 </head>
 <body>
@@ -249,7 +268,7 @@ html.mobile-device .page img{user-select:none;-webkit-user-select:none;-webkit-u
 <div class="cover-meta"><div class="prepared">فكرة وإعداد أبو يزن</div><div class="dedication">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</div></div><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="orn">۞ ۞ ۞</div>
 <div><h1>الْقُرْآنُ الْكَرِيمُ</h1><div class="sub">مصحف المدينة المنورة</div></div><div class="orn">❖</div>
 <div class="dedication">مصحف المدينة المنورة · رواية حفص عن عاصم</div><button id="installApp" class="install-app">＋ تثبيت المصحف على الشاشة الرئيسية</button><div id="installHint" class="install-hint">ثبّت المصحف للوصول إليه مباشرة من الشاشة الرئيسية</div><button id="openBook">افتح المصحف</button></div></section>
-<section id="reader"><header><div class="brand">📖 القرآن الكريم <span>· فكرة وإعداد أبو يزن</span><span class="page-dua">نسألكم الدعاء لأمي بالرحمة والمغفرة 🤍</span></div><div class="toolbar">
+<section id="reader"><header><div class="brand" aria-label="فكرة وإعداد أبو يزن والدعاء للأم"><div class="brand-title">فكرة وإعداد أبو يزن</div><div class="page-dua">اللهم ارحم أمي واغفر لها وأسكنها فسيح جناتك، واجعل قبرها روضة من رياض الجنة 🤍</div></div><div class="toolbar">
 <button id="coverBtn" class="small" title="الغلاف">الغلاف</button><button id="installToolbar" class="small" type="button">＋ تثبيت</button><label for="viewMode">العرض</label><select id="viewMode" aria-label="طريقة عرض الصفحات"><option value="single">صفحة واحدة</option><option value="spread">صفحتان</option></select><label for="pageNo">صفحة</label><input id="pageNo" type="number" min="1" max="604" value="1">
 <span class="page-nav" aria-label="التنقل بين الصفحات"><button id="prevPage" type="button" aria-label="الصفحة السابقة">السابق</button><button id="nextPage" type="button" aria-label="الصفحة التالية">التالي</button></span>
 <select id="reciter" aria-label="القارئ">
