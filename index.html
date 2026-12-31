@@ -616,5 +616,54 @@ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone
 updateTransform();$('viewMode').value=viewMode;showPage(1);
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+<script>
+(()=>{
+ if(!('serviceWorker' in navigator))return;
+ let registration=null,updateReloading=false,updateWaitingForAudio=false;
+ const audio=document.getElementById('audio');
+ const isAudioPlaying=()=>!!(audio&&!audio.paused&&!audio.ended);
+ const showUpdateMessage=()=>{
+  const status=document.getElementById('status');
+  if(status)status.textContent='تم تجهيز تحديث جديد للمصحف. سيتم تحديث الصفحة تلقائياً بعد انتهاء التلاوة.';
+ };
+ const reloadForUpdate=()=>{
+  if(updateReloading)return;
+  if(isAudioPlaying()){updateWaitingForAudio=true;showUpdateMessage();return;}
+  updateReloading=true;
+  window.location.reload();
+ };
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!window.__quranHadController)return;
+  reloadForUpdate();
+ });
+ if(audio)audio.addEventListener('ended',()=>{
+  if(updateWaitingForAudio&&!isAudioPlaying())reloadForUpdate();
+ });
+ const checkForUpdate=async()=>{
+  if(!registration)return;
+  try{await registration.update();}catch(_){}
+ };
+ window.addEventListener('load',async()=>{
+  window.__quranHadController=!!navigator.serviceWorker.controller;
+  try{
+   registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+   await checkForUpdate();
+   registration.addEventListener('updatefound',()=>{
+    const installing=registration.installing;
+    if(!installing)return;
+    installing.addEventListener('statechange',()=>{
+     if(installing.state==='installed'&&navigator.serviceWorker.controller){
+      const status=document.getElementById('status');
+      if(status)status.textContent=isAudioPlaying()
+       ?'يتوفر تحديث جديد؛ سيُطبّق تلقائياً بعد انتهاء التلاوة.'
+       :'اكتمل تجهيز تحديث المصحف، جارٍ تطبيقه…';
+     }
+    });
+   });
+   window.setInterval(checkForUpdate,60*60*1000);
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate();});
+  }catch(_){}
+ });
+})();
+</script>
 </body></html>
