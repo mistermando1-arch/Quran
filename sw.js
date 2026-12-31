@@ -1,26 +1,37 @@
-const CACHE = "quran-mushaf-v3";
+const CACHE = "quran-mushaf-v4";
+const REMOTE_CACHE = "quran-remote-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
+const REMOTE_HOSTS = new Set(["cdn.quran.ws", "raw.githubusercontent.com", "api.alquran.cloud", "everyayah.com"]);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== REMOTE_CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
   const request = event.request;
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  event.respondWith(caches.match(request).then(cached => {
+  if (url.origin === self.location.origin) {
+    event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response && response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+      return response;
+    }).catch(() => request.mode === "navigate" ? caches.match("./index.html") : new Response("المورد غير متاح دون اتصال.", {status:503}))));
+    return;
+  }
+  if (!REMOTE_HOSTS.has(url.hostname)) return;
+  event.respondWith(caches.open(REMOTE_CACHE).then(async cache => {
+    const cached = await cache.match(request);
     if (cached) return cached;
-    return fetch(request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
+    try {
+      const response = await fetch(request);
+      if (response && (response.ok || response.type === "opaque")) {
+        try { await cache.put(request, response.clone()); } catch (_) {}
       }
       return response;
-    }).catch(() => {
-      if (request.mode === "navigate") return caches.match("./index.html");
-      return new Response("المورد غير متاح حالياً دون اتصال بالإنترنت.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
-    });
+    } catch (error) {
+      if (cached) return cached;
+      return new Response("هذا المورد لم يُحفظ بعد للاستخدام دون اتصال.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+    }
   }));
 });
