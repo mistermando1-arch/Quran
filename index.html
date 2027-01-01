@@ -26,6 +26,7 @@
 </script>
 <meta name="theme-color" content="#20150d"><meta name="description" content="القرآن الكريم بصفحات مصحف المدينة وتصميم كتاب ثلاثي الأبعاد وتلاوة القرآن الكريم"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon-192.svg">
+<script src="./performance.js" defer></script>
 <title>القرآن الكريم — فكرة وإعداد أبو يزن</title>
 <style>
 :root{--gold:#d6b45d;--gold2:#f0d98e;--dark:#1b120b;--green:#123b2e;--paper:#f5e9cf}
@@ -301,6 +302,15 @@ html.mobile-device #reader>header .brand{display:none!important}
 
 .qh-results{display:grid;gap:8px;max-height:34vh;overflow:auto}.qh-result{padding:10px;border:1px solid #b28a3e88;border-radius:10px;background:#080c09aa;text-align:right;line-height:2}.qh-result small{display:block;color:#d9c69c}.qh-jump-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.qh-jump-grid label,.qh-khatmah label{display:grid;gap:5px}.qh-khatmah{display:grid;gap:8px;padding:12px;border:1px solid #b28a3e88;border-radius:12px;background:#080c09aa}.qh-progress{height:12px;border-radius:20px;background:#49351f;overflow:hidden}.qh-progress div{height:100%;width:0;background:linear-gradient(90deg,#b58a37,#f0d98e);transition:width .2s}.qh-share{margin-inline-start:6px}@media(max-width:480px){.qh-jump-grid{grid-template-columns:1fr}.qh-results{max-height:30vh}}
 </style>
+
+<style>
+.quran-lite-mode .book{filter:none!important;transition:none!important}
+.quran-lite-mode .book:before{box-shadow:none!important}
+.quran-lite-mode .page{box-shadow:none!important}
+.quran-lite-mode .page.turn-next,.quran-lite-mode .page.turn-prev{animation:none!important}
+.quran-lite-mode .turn-sheet{transition:none!important;filter:none!important}
+@media(prefers-reduced-motion:reduce){.page.turn-next,.page.turn-prev{animation:none!important}.book{transition:none!important}}
+</style>
 </head>
 <body>
 <section id="coverScreen"><div class="cover">
@@ -350,7 +360,7 @@ html.mobile-device #reader>header .brand{display:none!important}
 <button id="qhMarkPage" type="button">تسجيل الصفحة الحالية ضمن إنجاز اليوم</button>
 </div>
 <button id="qhResetStats">إعادة ضبط الإحصائيات</button></div>
-<div class="qh-pane" data-pane="offline" hidden><h3>إدارة الاستماع دون إنترنت</h3><p class="qh-note">يمكنك حفظ السورة الحالية عبر زر «تنزيل السورة» الموجود في مشغل المصحف. يتم الاحتفاظ بالتسجيلات المحفوظة عبر تحديثات التطبيق.</p><button id="qhDownload">تنزيل السورة الحالية</button><div id="qhStorage" class="qh-note"></div></div>
+<div class="qh-pane" data-pane="offline" hidden><h3>إدارة الاستماع دون إنترنت</h3><p class="qh-note">يمكنك حفظ السورة الحالية عبر زر «تنزيل السورة» الموجود في مشغل المصحف. يتم الاحتفاظ بالتسجيلات المحفوظة عبر تحديثات التطبيق.</p><button id="qhDownload">تنزيل السورة الحالية</button><div class="qh-note" style="margin-top:12px"><strong>أداء الاتصال:</strong> <span id="quranNetworkMode">جارٍ تحديد وضع الاتصال…</span></div><button id="quranDataSaver" type="button" aria-pressed="false">تشغيل توفير البيانات</button><p class="qh-note">يقلل هذا الوضع المؤثرات والتحميل المسبق عند ضعف الشبكة، مع الحفاظ على وضوح صفحات القرآن.</p><div id="qhStorage" class="qh-note"></div></div>
 </div></section><audio id="audio" preload="auto" playsinline webkit-playsinline></audio>
 <script>
 (()=>{
@@ -363,10 +373,22 @@ function saveReading(){try{localStorage.setItem('aboYazanQuranReading',JSON.stri
 const pageURL=n=>'https://raw.githubusercontent.com/quran-ws/quran-svg/main/mushafs/hafs/kfgqpc-1441/svg/'+String(n).padStart(3,'0')+'.svg';
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
- const svgBox=$(img.id==='rightImg'?'rightSvg':'leftSvg');svgBox.dataset.page=String(n);svgBox.innerHTML='';svgBox.style.display='none';img.style.display='block';img.dataset.page=String(n);img.alt='صفحة المصحف '+n;img.style.opacity='.25';
- img.onerror=()=>{img.onerror=()=>{$('status').textContent='تعذر تحميل صورة الصفحة '+n+'؛ تحقق من الاتصال.';img.style.opacity='0'};img.src=fallbackURL(n)};
- img.onload=()=>{img.style.opacity='1'};img.src=pageURL(n);
- fetch(pageURL(n)).then(r=>{if(!r.ok)throw Error('SVG unavailable');return r.text()}).then(markup=>{if(svgBox.dataset.page!==String(n))return;const doc=new DOMParser().parseFromString(markup,'image/svg+xml');const svg=doc.documentElement;if(svg.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Invalid SVG');svg.querySelectorAll('script,foreignObject').forEach(el=>el.remove());svgBox.replaceChildren(document.importNode(svg,true));svgBox.style.display='block';img.style.display='none';if(currentAyah&&Number(currentAyah.page)===n)highlightAyah(currentAyah)}).catch(()=>{});
+ const svgBox=$(img.id==='rightImg'?'rightSvg':'leftSvg');
+ svgBox.dataset.page=String(n);svgBox.replaceChildren();svgBox.style.display='none';
+ img.dataset.page=String(n);img.alt='صفحة المصحف '+n;img.style.opacity='1';img.style.display='none';img.removeAttribute('src');
+ fetch(pageURL(n),{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('SVG unavailable');return r.text()}).then(markup=>{
+  if(svgBox.dataset.page!==String(n))return;
+  const doc=new DOMParser().parseFromString(markup,'image/svg+xml'),svg=doc.documentElement;
+  if(svg.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Invalid SVG');
+  svg.querySelectorAll('script,foreignObject').forEach(el=>el.remove());
+  svgBox.replaceChildren(document.importNode(svg,true));svgBox.style.display='block';img.style.display='none';
+  if(currentAyah&&Number(currentAyah.page)===n)highlightAyah(currentAyah);
+ }).catch(()=>{
+  if(svgBox.dataset.page!==String(n))return;
+  img.onerror=()=>{$('status').textContent='تعذر تحميل صورة الصفحة '+n+'؛ تحقق من الاتصال.';img.style.opacity='0'};
+  img.onload=()=>{img.style.opacity='1'};
+  img.src=fallbackURL(n);img.style.display='block';
+ });
 }
 function normalizePage(n){n=Math.max(1,Math.min(604,Math.floor(Number(n)||1)));return viewMode==='spread'?(n%2===0?n-1:n):n}
 function pageStep(){return viewMode==='spread'?2:1}
@@ -376,6 +398,7 @@ function showPage(n){
  if(viewMode==='single'){leftPage.style.display='none';$('book').classList.add('single-page')}else{leftPage.style.display='block';$('book').classList.remove('single-page');setImg($('leftImg'),left)}
  setImg($('rightImg'),page);
  $('pageNo').value=page;$('status').textContent=viewMode==='single'?'الصفحة '+page+' · عرض صفحة واحدة':'الصفحتان '+page+' و'+left+' · مصحف المدينة المنورة';
+ window.dispatchEvent(new CustomEvent('quran-page-change',{detail:{page:page,viewMode:viewMode}}));
  return loadAyahs(page);
 }
 async function fetchPage(n){
