@@ -640,6 +640,18 @@ updateTransform();$('viewMode').value=viewMode;showPage(1);
 <style>
 .qh-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#080503d9;backdrop-filter:blur(5px);padding:14px;align-items:center;justify-content:center}.qh-overlay.open{display:flex}.qh-panel{width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;background:linear-gradient(145deg,#193b2d,#17100b 70%);border:1px solid #d6b45d;border-radius:18px;padding:16px;color:#f8eac5;box-shadow:0 24px 80px #000c}.qh-head,.qh-tabs,.qh-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.qh-head h2{margin:0;color:#f0d98e;font-size:20px}.qh-tabs{margin:15px 0 12px}.qh-tabs button.active{background:linear-gradient(#d7b45b,#8d6724);color:#21170a}.qh-pane{display:grid;gap:11px}.qh-pane[hidden]{display:none}.qh-pane h3{margin:3px 0;color:#f0d98e}.qh-pane label{display:grid;gap:5px}.qh-pane input,.qh-pane select{width:100%;background:#24170d;color:#fff0c8;border:1px solid #a98543;border-radius:8px;padding:10px;min-width:0}.qh-pane button,.qh-head button{padding:9px 12px}.qh-note{font-size:12px;line-height:1.8;color:#d9c69c;margin:0}.qh-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qh-compare label{display:grid;gap:5px}.qh-compare button{font-size:12px}.qh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qh-stats div{background:#080c09aa;border:1px solid #b28a3e88;border-radius:10px;padding:13px 5px;text-align:center;display:grid;gap:5px}.qh-stats b{font-size:24px;color:#f0d98e}.qh-stats span{font-size:11px}#qhLoadMore{justify-self:start}@media(max-width:480px){.qh-overlay{padding:8px}.qh-panel{padding:12px;max-height:92dvh}.qh-tabs{display:grid;grid-template-columns:repeat(4,1fr)}.qh-tabs button{padding:8px 3px;font-size:12px}.qh-stats b{font-size:20px}}
 
+
+/* Rehal legs sit underneath the cradle rail, not beside the mushaf */
+.book .wooden-stand{z-index:0!important;overflow:visible!important}
+.book .stand-rail{z-index:3!important;bottom:17%!important;height:10%!important}
+.book .stand-leg{z-index:1!important;top:73%!important;height:78%!important;width:5%!important;transform-origin:50% 0!important;border-radius:4px!important;box-shadow:inset 2px 0 4px #f0c27a44,inset -2px 0 4px #160a05,0 4px 7px #0008!important}
+.book .stand-leg.left{transform:translateX(-50%) rotate(-17deg)!important}
+.book .stand-leg.right{transform:translateX(-50%) rotate(17deg)!important}
+.book .stand-leg:after{inset:4% 20%!important}
+@media(max-width:600px){
+ .book .stand-leg{top:76%!important;height:70%!important;width:5.5%!important}
+ .book .stand-rail{height:11%!important;bottom:16%!important}
+}
 </style><script>
 (()=> {
  const $=id=>document.getElementById(id), overlay=$('advancedHub'), select=$('reciter'), audio=$('audio');
