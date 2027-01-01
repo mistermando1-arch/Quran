@@ -672,49 +672,42 @@ updateTransform();$('viewMode').value=viewMode;showPage(1);
 <script>
 (()=>{
  if(!('serviceWorker' in navigator))return;
- let registration=null,updateReloading=false,updateWaitingForAudio=false;
+ let registration=null,reloadStarted=false,waitForAudio=false,checkBusy=false;
  const audio=document.getElementById('audio');
- const isAudioPlaying=()=>!!(audio&&!audio.paused&&!audio.ended);
- const showUpdateMessage=()=>{
-  const status=document.getElementById('status');
-  if(status)status.textContent='تم تجهيز تحديث جديد للمصحف. سيتم تحديث الصفحة تلقائياً بعد انتهاء التلاوة.';
+ const playing=()=>!!(audio&&!audio.paused&&!audio.ended);
+ const show=t=>{const el=document.getElementById('status');if(el)el.textContent=t};
+ const apply=()=>{
+  if(reloadStarted)return;
+  if(playing()){waitForAudio=true;show('تم تجهيز تحديث جديد. سيُطبّق تلقائياً بعد انتهاء التلاوة.');return;}
+  reloadStarted=true;window.location.reload();
  };
- const reloadForUpdate=()=>{
-  if(updateReloading)return;
-  if(isAudioPlaying()){updateWaitingForAudio=true;showUpdateMessage();return;}
-  updateReloading=true;
-  window.location.reload();
- };
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(!window.__quranHadController)return;
-  reloadForUpdate();
- });
- if(audio)audio.addEventListener('ended',()=>{
-  if(updateWaitingForAudio&&!isAudioPlaying())reloadForUpdate();
- });
- const checkForUpdate=async()=>{
-  if(!registration)return;
-  try{await registration.update();}catch(_){}
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__quranHadController)apply();});
+ if(audio)audio.addEventListener('ended',()=>{if(waitForAudio&&!playing())apply();});
+ const check=async()=>{
+  if(!registration||checkBusy||!navigator.onLine)return;
+  checkBusy=true;
+  try{if(registration.waiting)registration.waiting.postMessage({type:'SKIP_WAITING'});await registration.update();}
+  catch(_){}
+  finally{checkBusy=false;}
  };
  window.addEventListener('load',async()=>{
   window.__quranHadController=!!navigator.serviceWorker.controller;
   try{
    registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-   await checkForUpdate();
    registration.addEventListener('updatefound',()=>{
-    const installing=registration.installing;
-    if(!installing)return;
-    installing.addEventListener('statechange',()=>{
-     if(installing.state==='installed'&&navigator.serviceWorker.controller){
-      const status=document.getElementById('status');
-      if(status)status.textContent=isAudioPlaying()
-       ?'يتوفر تحديث جديد؛ سيُطبّق تلقائياً بعد انتهاء التلاوة.'
-       :'اكتمل تجهيز تحديث المصحف، جارٍ تطبيقه…';
-     }
+    const worker=registration.installing;if(!worker)return;
+    worker.addEventListener('statechange',()=>{
+     if(worker.state==='installed'&&navigator.serviceWorker.controller)
+      show(playing()?'يتوفر تحديث جديد؛ سيُطبّق بعد انتهاء التلاوة.':'تم تنزيل تحديث المصحف، جارٍ تفعيله…');
     });
    });
-   window.setInterval(checkForUpdate,60*60*1000);
-   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate();});
+   await check();
+   if(registration.waiting)registration.waiting.postMessage({type:'SKIP_WAITING'});
+   window.setInterval(check,5*60*1000);
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+   window.addEventListener('focus',check);
+   window.addEventListener('pageshow',check);
+   window.addEventListener('online',check);
   }catch(_){}
  });
 })();
