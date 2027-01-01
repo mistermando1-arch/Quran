@@ -593,24 +593,25 @@ async function selectAyahFromPath(path){
   layer.addEventListener('pointerdown',e=>{
    const path=findAyahPath(e);
    if(!path)return;
-   ayahTapTargets.set(e.pointerId,path);
-   e.preventDefault();
-   e.stopImmediatePropagation();
+   // Record a possible tap without blocking the stage swipe recognizer.
+   ayahTapTargets.set(e.pointerId,{path,x:e.clientX,y:e.clientY});
   },true);
   layer.addEventListener('pointerup',e=>{
-   const path=ayahTapTargets.get(e.pointerId)||findAyahPath(e);
-   if(!path)return;
+   const saved=ayahTapTargets.get(e.pointerId);
    ayahTapTargets.delete(e.pointerId);
-   e.preventDefault();
-   e.stopImmediatePropagation();
-   lastAyahPointerAction=Date.now();
-   if(path.isConnected)selectAyahFromPath(path);
+   if(!saved)return;
+   const dx=e.clientX-saved.x,dy=e.clientY-saved.y;
+   // Only a stationary touch selects an ayah; a drag remains a page turn.
+   if(Math.hypot(dx,dy)<=12&&saved.path&&saved.path.isConnected){
+    lastAyahPointerAction=Date.now();
+    selectAyahFromPath(saved.path);
+   }
   },true);
   layer.addEventListener('pointercancel',e=>ayahTapTargets.delete(e.pointerId),true);
   layer.addEventListener('click',e=>{
-   if(Date.now()-lastAyahPointerAction<700){e.preventDefault();e.stopImmediatePropagation();return}
+   if(Date.now()-lastAyahPointerAction<700)return;
    const path=findAyahPath(e);
-   if(path){e.preventDefault();e.stopImmediatePropagation();selectAyahFromPath(path)}
+   if(path){lastAyahPointerAction=Date.now();selectAyahFromPath(path)}
   },true);
  });
 
