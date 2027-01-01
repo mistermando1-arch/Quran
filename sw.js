@@ -1,5 +1,5 @@
 const CACHE = "quran-mushaf-v35";
-const REMOTE_CACHE = "quran-remote-v3";
+const REMOTE_CACHE = "quran-remote-v4";
 const AUDIO_CACHE = "quran-audio-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./performance.js", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
 const REMOTE_HOSTS = new Set(["cdn.quran.ws", "raw.githubusercontent.com", "api.alquran.cloud", "everyayah.com"]);
@@ -38,7 +38,7 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => (key.startsWith("quran-mushaf-") || key === "quran-remote-v2") && key !== CACHE && key !== AUDIO_CACHE)
+      .filter(key => (key.startsWith("quran-mushaf-") || key.startsWith("quran-remote-")) && key !== CACHE && key !== REMOTE_CACHE && key !== AUDIO_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
