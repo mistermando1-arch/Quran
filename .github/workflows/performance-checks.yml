@@ -1,0 +1,32 @@
+name: Quran performance checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check JavaScript syntax
+        run: |
+          node --check performance.js
+          node --check sw.js
+      - name: Validate PWA manifest
+        run: python -m json.tool manifest.webmanifest > /dev/null
+      - name: Verify performance assets are referenced
+        run: |
+          grep -q 'performance.js' index.html
+          grep -q 'performance.js' sw.js
+          grep -q 'quranDataSaver' index.html
+          grep -q 'quranRunDiagnostics' index.html
