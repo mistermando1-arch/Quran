@@ -407,9 +407,9 @@ async function playCurrent(){
  let a=ayahs[ayahIndex];if(!a){playing=false;return}
  const targetPage=normalizePage(a.page);
  if(targetPage!==page){await showPage(targetPage);const idx=ayahs.findIndex(x=>x.number===a.number);if(idx<0){playing=false;return}ayahIndex=idx;a=ayahs[idx];}
- const audio=$('audio');audio.dataset.fallbackTried='0';audio.dataset.ayahNumber=String(a.number);audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);highlightAyah(a);
- const wholeSurah=!!$('reciter').selectedOptions[0]?.dataset.server;audio.dataset.mp3quranWholeSurah=wholeSurah?'1':'0';
- try{await audio.play();highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent=wholeSurah?'تلاوة سورة '+a.surah.name+' كاملة · '+$('reciter').selectedOptions[0].text:'تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
+ const audio=$('audio');audio.dataset.fallbackTried='0';audio.dataset.ayahNumber=String(a.number);audio.playbackRate=Number($('playbackRate').value)||1;audio.volume=Number($('volume').value);audio.src=audioURL(a);
+ const wholeSurah=!!$('reciter').selectedOptions[0]?.dataset.server;audio.dataset.mp3quranWholeSurah=wholeSurah?'1':'0';if(!wholeSurah)highlightAyah(a);
+ try{await audio.play();if(!wholeSurah)highlightAyah(a);$('audioSeek').value=0;$('audioClock').textContent='00:00 / 00:00';$('status').textContent=wholeSurah?'تلاوة سورة '+a.surah.name+' كاملة · '+$('reciter').selectedOptions[0].text:'تلاوة '+a.surah.name+' · الآية '+a.numberInSurah+' · '+$('reciter').selectedOptions[0].text}
  catch(e){playing=false;$('status').textContent=e&&e.name==='NotAllowedError'?'المتصفح منع تشغيل الصوت. اضغط زر التلاوة مرة أخرى، وتأكد أن الهاتف ليس على الوضع الصامت.':'تعذر تشغيل ملف القارئ. تحقق من الاتصال أو جرّب قارئاً آخر.'}
 }
 
