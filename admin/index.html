@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b2b">
+<title>لوحة تحكم مصحف أبو يزن</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--gold:#d7b66d;--muted:#aab6c7;--line:#29384d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b43 0,#0b1220 58%);color:#f4f1e8;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(920px,100%);margin:auto;padding:28px 18px 50px}.brand{text-align:center;margin:22px 0 30px}.brand .mark{width:66px;height:66px;margin:auto;border:1px solid #8f7949;border-radius:20px;display:grid;place-items:center;color:var(--gold);font-size:30px;background:#18263a}.brand h1{font-size:clamp(23px,4vw,32px);margin:14px 0 6px}.brand p{color:var(--muted);margin:0}
+.card{background:linear-gradient(145deg,#17263a,#101a2a);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 55px #0005;margin:18px 0}.login{max-width:430px;margin:0 auto}.field{margin:14px 0}.field label{display:block;color:#c6d0dd;margin-bottom:8px}.field input{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #394b62;background:#0b1422;color:white;font-size:17px;outline:none}.field input:focus{border-color:var(--gold)}button{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer;transition:.15s}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(135deg,#e3c77f,#b8944c);color:#172033}.secondary{background:#24354b;color:#f4f1e8;border:1px solid #3b5069}.danger{background:#6e2931;color:#fff}.full{width:100%}.error{color:#ff9d9d;min-height:24px;margin:8px 0}.hidden{display:none!important}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h2{margin:0;font-size:22px}.pill{border:1px solid #40536c;border-radius:99px;padding:7px 12px;color:#d6c18d;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.stat{background:#0d1828;border:1px solid #2a3b51;border-radius:16px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:5px}.recbox{margin-top:20px;padding:20px;border:1px solid #665735;background:#201f1b;border-radius:17px}.recbox h3{margin:0 0 8px;color:var(--gold)}.recbox p,.note{color:#bdc8d6;line-height:1.8;font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.actions button{flex:1;min-width:130px}.timer{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--gold);margin:12px 0}.status{display:flex;align-items:center;gap:8px;color:#c8d2df;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;background:#77869a}.dot.live{background:#ff5c64;box-shadow:0 0 0 5px #ff5c6420}.foot{text-align:center;color:#7f8da0;font-size:12px;margin-top:25px}
+@media(max-width:560px){.wrap{padding:14px 12px 32px}.card{padding:18px;border-radius:18px}.grid{grid-template-columns:1fr}.topline{align-items:flex-start}.actions button{min-width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="brand"><div class="mark">۞</div><h1>لوحة تحكم مصحف أبو يزن</h1><p>إدارة جلسة المصحف وتسجيل الشاشة</p></header>
+<section class="card login" id="loginCard">
+<h2 style="text-align:center;margin:0 0 18px">تسجيل الدخول</h2>
+<form id="loginForm">
+<div class="field"><label for="username">اسم المستخدم</label><input id="username" autocomplete="username" value="" placeholder="اسم المستخدم" required></div>
+<div class="field"><label for="password">كلمة المرور الرقمية</label><input id="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="أدخل الرمز" required></div>
+<button class="primary full" type="submit">دخول إلى لوحة التحكم</button><div class="error" id="loginError" role="alert"></div>
+</form>
+</section>
+<section class="card hidden" id="dashboard">
+<div class="topline"><h2>مرحباً بك في لوحة التحكم</h2><span class="pill">المستخدم: abo-yazan</span></div>
+<div class="grid">
+<div class="stat"><small>حالة المسجل</small><strong id="recState">غير نشط</strong></div>
+<div class="stat"><small>مدة التسجيل</small><strong id="duration">00:00:00</strong></div>
+</div>
+<div class="recbox">
+<h3>تسجيل الشاشة مع صوت النظام</h3>
+<p>اضغط بدء التسجيل، ثم اختر الشاشة كاملة من نافذة المتصفح وفعّل خيار مشاركة صوت النظام إن ظهر. لا يطلب هذا الموقع إذن الميكروفون ولا يسجّل صوته.</p>
+<div class="status"><span class="dot" id="recDot"></span><span id="statusText">جاهز للتسجيل</span></div>
+<div class="timer" id="timer">00:00:00</div>
+<div class="actions">
+<button class="primary" id="startBtn">● بدء التسجيل</button>
+<button class="secondary" id="pauseBtn" disabled>إيقاف مؤقت</button>
+<button class="danger" id="stopBtn" disabled>■ إنهاء وتنزيل الفيديو</button>
+</div>
+<p class="note" id="compatNote">أفضل توافق: Google Chrome أو Microsoft Edge على الكمبيوتر. قد لا يدعم المتصفح أو الهاتف التقاط صوت النظام؛ إذا لم يظهر خيار الصوت فلن يحتوي الفيديو على صوت.</p>
+</div>
+<div class="actions"><button class="secondary" id="openQuran">فتح المصحف</button><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div>
+</section>
+<footer class="foot">مصحف أبو يزن · لوحة تحكم شخصية</footer>
+</main>
+<script>
+"use strict";
+const USERNAME = "abo-yazan";
+const PASSWORD = "2580"; // بوابة دخول شكلية فقط؛ يمكن رؤية الرمز في مصدر الصفحة.
+const $ = id => document.getElementById(id);
+const loginCard=$("loginCard"), dashboard=$("dashboard");
+$("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ if($("username").value.trim()===USERNAME && $("password").value===PASSWORD){
+  $("loginError").textContent=""; loginCard.classList.add("hidden"); dashboard.classList.remove("hidden");
+ }else{$("loginError").textContent="اسم المستخدم أو كلمة المرور غير صحيحة.";}
+});
+$("logoutBtn").addEventListener("click",()=>{if(recorder && recorder.state!=="inactive") stopRecording();dashboard.classList.add("hidden");loginCard.classList.remove("hidden");$("password").value="";});
+$("openQuran").addEventListener("click",()=>location.href="../");
+let stream=null, recorder=null, chunks=[], startedAt=0, elapsedBeforePause=0, tick=null;
+const fmt=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(v=>String(v).padStart(2,"0")).join(":")};
+function paintTimer(){ $("timer").textContent=fmt(elapsedBeforePause+(recorder&&recorder.state==="recording"?Date.now()-startedAt:0)); }
+function setStatus(text,live=false){$("statusText").textContent=text;$("recState").textContent=live?"يسجل الآن":"غير نشط";$("recDot").classList.toggle("live",live);}
+async function startRecording(){
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){alert("تسجيل الشاشة غير مدعوم في هذا المتصفح. استخدم Chrome أو Edge على الكمبيوتر.");return;}
+ try{
+  stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60}},audio:true});
+  const audioTracks=stream.getAudioTracks();
+  if(!audioTracks.length){stream.getTracks().forEach(t=>t.stop());stream=null;alert("لم يتم اختيار صوت النظام. أعد المحاولة واختر الشاشة مع تفعيل مشاركة صوت النظام. لم يتم تسجيل الميكروفون.");setStatus("لم يتم التقاط صوت النظام");return;}
+  chunks=[];
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  recorder.onerror=e=>{console.error(e);setStatus("حدث خطأ أثناء التسجيل");};
+  recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+   if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Mushaf-Abu-Yazan-"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+   if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;chunks=[];recorder=null;clearInterval(tick);tick=null;
+   $("startBtn").disabled=false;$("pauseBtn").disabled=true;$("stopBtn").disabled=true;$("pauseBtn").textContent="إيقاف مؤقت";elapsedBeforePause=0;$("timer").textContent="00:00:00";setStatus("اكتمل التسجيل وتم تنزيل الفيديو");
+  };
+  const videoTrack=stream.getVideoTracks()[0];
+  if(videoTrack)videoTrack.addEventListener("ended",()=>{if(recorder&&recorder.state!=="inactive")stopRecording();});
+  recorder.start(1000);startedAt=Date.now();elapsedBeforePause=0;
+  $("startBtn").disabled=true;$("pauseBtn").disabled=false;$("stopBtn").disabled=false;setStatus("التسجيل جارٍ مع صوت النظام",true);tick=setInterval(paintTimer,500);
+ }catch(err){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(err.name!=="NotAllowedError")alert("تعذر بدء التسجيل: "+err.message);setStatus(err.name==="NotAllowedError"?"تم إلغاء مشاركة الشاشة":"تعذر بدء التسجيل");}
+}
+function pauseRecording(){if(!recorder)return;if(recorder.state==="recording"){elapsedBeforePause+=Date.now()-startedAt;recorder.pause();$("pauseBtn").textContent="استئناف";setStatus("التسجيل متوقف مؤقتاً");}else if(recorder.state==="paused"){startedAt=Date.now();recorder.resume();$("pauseBtn").textContent="إيقاف مؤقت";setStatus("التسجيل جارٍ مع صوت النظام",true);}paintTimer();}
+function stopRecording(){if(recorder&&recorder.state!=="inactive"){if(recorder.state==="recording")elapsedBeforePause+=Date.now()-startedAt;recorder.stop();}}
+$("startBtn").addEventListener("click",startRecording);$("pauseBtn").addEventListener("click",pauseRecording);$("stopBtn").addEventListener("click",stopRecording);
+</script>
+</body></html>
