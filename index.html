@@ -324,8 +324,7 @@ html.mobile-device #reader>header .brand{display:none!important}
 <div class="footer">فكرة وإعداد أبو يزن</div></section>
 <div id="installHelp" class="install-help" role="dialog" aria-modal="true" aria-labelledby="installTitle"><div class="install-help-card"><h2 id="installTitle">تثبيت مصحف أبو يزن</h2><div id="installInstructions">يمكنك إضافة المصحف إلى الشاشة الرئيسية للوصول إليه مثل التطبيقات.</div><button id="installConfirm" type="button">حسناً</button></div></div>
 <section id="advancedHub" class="qh-overlay" aria-hidden="true"><div class="qh-panel" role="dialog" aria-modal="true" aria-labelledby="qhTitle"><div class="qh-head"><h2 id="qhTitle">مركز مصحف أبو يزن</h2><button id="qhClose" type="button" aria-label="إغلاق">إغلاق</button></div>
-<div class="qh-tabs">
-<div class="qh-tabs"><button data-tab="search">بحث القرآن</button></div><button data-tab="library" class="active">القراء</button><button data-tab="memorize">الحفظ</button><button data-tab="stats">إنجازي</button><button data-tab="offline">دون إنترنت</button></div>
+<div class="qh-tabs"><button data-tab="search">بحث القرآن</button><button data-tab="library" class="active">القراء</button><button data-tab="memorize">الحفظ</button><button data-tab="stats">إنجازي</button><button data-tab="offline">دون إنترنت</button></div>
 <div class="qh-pane" data-pane="search" hidden>
 <h3>البحث في القرآن الكريم</h3>
 <p class="qh-note">ابحث بكلمة أو عبارة من نص الآية. تتطلب نتائج البحث اتصالاً بالإنترنت.</p>
@@ -523,6 +522,7 @@ $('audio').addEventListener('ended',async()=>{
  }
  if(playing)playCurrent();
 });
+document.addEventListener('quran-resume-ayah',async e=>{const d=e.detail||{};await loadAyahs(d.page);const i=ayahs.findIndex(a=>Number(a.number)===Number(d.number));if(i>=0){ayahIndex=i;currentAyah=ayahs[i];highlightAyah(currentAyah);$('status').textContent='تمت استعادة موضع الحفظ: '+currentAyah.surah.name+' · الآية '+currentAyah.numberInSurah}});
 $('openBook').onclick=()=>{$('coverScreen').style.display='none';$('reader').style.display='flex';$('reader').style.flexDirection='column';$('viewMode').value=viewMode;showPage(savedReading.page)};
 $('coverBtn').onclick=()=>{$('audio').pause();playing=false;$('reader').style.display='none';$('coverScreen').style.display='grid'};
 $('prevPage').onclick=()=>{playing=false;$('audio').pause();showPage(page-pageStep())};
