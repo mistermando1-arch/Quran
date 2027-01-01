@@ -570,13 +570,31 @@ async function selectAyahFromPath(path){
   if(token===ayahClickToken)$('status').textContent='تعذر تحميل بيانات الآية. تحقق من الاتصال ثم حاول مجدداً.';
  }
 }
-// Select ayahs through the click activation event, independently of the page-turn pointer lifecycle.
-// This works on either page layer and does not consume pointerup, so swipe/page-turn handling remains intact.
-$('stage').addEventListener('click',e=>{
- const path=(e.composedPath?e.composedPath():[]).find(node=>node&&node.matches&&node.matches('path.ayahPolygon'))
+// Select an ayah directly from the SVG hit target before the page-turn gesture handler.
+ // A tap on an ayah is treated as an ayah action, never as a page swipe.
+ const ayahTapTargets=new Map();
+ const findAyahPath=e=>(e.composedPath?e.composedPath():[]).find(node=>node&&node.matches&&node.matches('path.ayahPolygon'))
   ||(e.target&&e.target.closest?e.target.closest('path.ayahPolygon'):null);
- if(path)selectAyahFromPath(path);
-},true);
+ $('stage').addEventListener('pointerdown',e=>{
+  const path=findAyahPath(e);
+  if(!path)return;
+  ayahTapTargets.set(e.pointerId,path);
+  e.preventDefault();
+  e.stopPropagation();
+ },true);
+ $('stage').addEventListener('pointerup',e=>{
+  const path=ayahTapTargets.get(e.pointerId);
+  if(!path)return;
+  ayahTapTargets.delete(e.pointerId);
+  e.preventDefault();
+  e.stopPropagation();
+  if(path.isConnected)selectAyahFromPath(path);
+ },true);
+ $('stage').addEventListener('pointercancel',e=>ayahTapTargets.delete(e.pointerId),true);
+ $('stage').addEventListener('click',e=>{
+  const path=findAyahPath(e);
+  if(path)selectAyahFromPath(path);
+ },true);
 
 $('audio').addEventListener('ended',async()=>{
  if(!playing)return;
