@@ -422,6 +422,13 @@ function audioURL(a){
  return 'https://everyayah.com/data/'+$('reciter').value+'/'+String(a.surah.number).padStart(3,'0')+String(a.numberInSurah).padStart(3,'0')+'.mp3';
 }
 
+function svgAyahMeta(el){
+ const read=(node,key)=>node?(node.getAttribute(key)||node.dataset?.[key]||''):'';
+ let surah=read(el,'surah'),ayah=read(el,'ayah'),number=read(el,'number');
+ if(!surah||!ayah){const p=el.closest('[surah][ayah], [data-surah][data-ayah]');surah=surah||read(p,'surah');ayah=ayah||read(p,'ayah')}
+ if(!number)number=read(el.closest('[number], [data-number]'),'number');
+ return {surah:Number(surah),ayah:Number(ayah),number:Number(number)};
+}
 function highlightAyah(a){
  currentAyah=a;
  const token=++highlightToken;
@@ -438,9 +445,9 @@ function highlightAyah(a){
   let hit=null;
   for(const box of boxes){
    const paths=Array.from(box.querySelectorAll('path.ayahPolygon'));
-   hit=paths.find(el=>Number(el.getAttribute('surah'))===surahNo&&Number(el.getAttribute('ayah'))===ayahNo);
-   if(!hit&&Number.isFinite(globalNo))hit=paths.find(el=>el.id==='verse-'+globalNo);
-   if(!hit)hit=paths.find(el=>(el.getAttribute('number')||'').replace(/\D/g,'')===String(surahNo).padStart(3,'0')+String(ayahNo).padStart(3,'0'));
+   hit=paths.find(el=>{const m=svgAyahMeta(el);return m.surah===surahNo&&m.ayah===ayahNo});
+    if(!hit&&globalNo>0)hit=paths.find(el=>el.id==='verse-'+globalNo||svgAyahMeta(el).number===globalNo);
+    if(!hit)hit=paths.find(el=>{const m=svgAyahMeta(el);return String(m.number).replace(/[^0-9]/g,'')===String(surahNo).padStart(3,'0')+String(ayahNo).padStart(3,'0')});
    if(hit)break;
   }
   if(!hit)return false;
@@ -520,10 +527,9 @@ async function selectAyahFromPath(path){
  const layer=path&&path.closest?path.closest('.svg-layer'):null;
  if(!layer||!layer.dataset.page)return;
  const pageNo=Number(layer.dataset.page);
- const pathSurah=Number(path.getAttribute('surah')||path.dataset.surah);
- const pathAyah=Number(path.getAttribute('ayah')||path.dataset.ayah);
- const pathNumber=Number(path.getAttribute('number')||path.dataset.number);
- const pathId=String(path.id||'');
+ const meta=svgAyahMeta(path);
+  const pathSurah=meta.surah,pathAyah=meta.ayah,pathNumber=meta.number;
+  const pathId=String(path.id||'');
  const globalNo=pathId.startsWith('verse-')?Number(pathId.slice(6)):pathNumber;
  if(!(pathSurah>0&&pathAyah>0)&&!(globalNo>0))return;
  const token=++ayahClickToken;
@@ -552,7 +558,7 @@ $('stage').addEventListener('pointerup',e=>{
  if(Math.hypot(dx,dy)>14||activePointers.size>1)return;
  const path=(e.composedPath?e.composedPath():[]).find(node=>node&&node.matches&&node.matches('path.ayahPolygon'))
   ||(e.target&&e.target.closest?e.target.closest('path.ayahPolygon'):null);
- if(path){e.preventDefault();e.stopPropagation();selectAyahFromPath(path)}
+ if(path){selectAyahFromPath(path)}
 },true);
 
 $('audio').addEventListener('ended',async()=>{
