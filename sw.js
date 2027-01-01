@@ -1,7 +1,7 @@
-const CACHE = "quran-mushaf-v32";
+const CACHE = "quran-mushaf-v33";
 const REMOTE_CACHE = "quran-remote-v2";
 const AUDIO_CACHE = "quran-audio-v1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg", "./performance.js"];
 const REMOTE_HOSTS = new Set(["cdn.quran.ws", "raw.githubusercontent.com", "api.alquran.cloud", "everyayah.com"]);
 const isAudioHost = host => host === "everyayah.com" || host.endsWith(".mp3quran.net") || host === "mp3quran.net";
 
