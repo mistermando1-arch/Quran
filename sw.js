@@ -3,6 +3,7 @@ const REMOTE_CACHE = "quran-remote-v2";
 const AUDIO_CACHE = "quran-audio-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
 const REMOTE_HOSTS = new Set(["cdn.quran.ws", "raw.githubusercontent.com", "api.alquran.cloud", "everyayah.com"]);
+const isAudioHost = host => host === "everyayah.com" || host.endsWith(".mp3quran.net") || host === "mp3quran.net";
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -48,9 +49,9 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (!REMOTE_HOSTS.has(url.hostname)) return;
+  if (!REMOTE_HOSTS.has(url.hostname) && !isAudioHost(url.hostname)) return;
   event.respondWith((async () => {
-    const audioCache = url.hostname === "everyayah.com" ? await caches.open(AUDIO_CACHE) : null;
+    const audioCache = isAudioHost(url.hostname) ? await caches.open(AUDIO_CACHE) : null;
     const cache = await caches.open(REMOTE_CACHE);
     if (audioCache) {
       const savedAudio = await audioCache.match(request);
