@@ -311,6 +311,13 @@ html.mobile-device #reader>header .brand{display:none!important}
 .quran-lite-mode .turn-sheet{transition:none!important;filter:none!important}
 @media(prefers-reduced-motion:reduce){.page.turn-next,.page.turn-prev{animation:none!important}.book{transition:none!important}}
 </style>
+
+<style>
+/* Ayah hit targets: keep printed glyph paths from intercepting taps/clicks. */
+.svg-layer svg path:not(.ayahPolygon){pointer-events:none!important}
+.svg-layer path.ayahPolygon{pointer-events:all!important;cursor:pointer;touch-action:manipulation}
+.svg-layer path.ayahPolygon.active{fill:#ffd45f!important;fill-opacity:.10!important;stroke:#a66b12!important;stroke-opacity:.45!important;stroke-width:1.2!important;filter:none!important}
+</style>
 </head>
 <body>
 <section id="coverScreen"><div class="cover">
@@ -509,28 +516,38 @@ $('audio').addEventListener('error',()=>{
 });
 $('audio').addEventListener('playing',()=>{if(currentAyah)highlightAyah(currentAyah);$('status').textContent='التلاوة تعمل الآن · '+$('reciter').selectedOptions[0].text});
 
-$('stage').addEventListener('click',async e=>{
- const eventPath=typeof e.composedPath==='function'?e.composedPath():[];
- const path=eventPath.find(node=>node&&node.matches&&node.matches('path.ayahPolygon'))||(e.target&&e.target.closest?e.target.closest('path.ayahPolygon'):null);
- if(!path)return;
- const layer=path.closest('.svg-layer');
+async function selectAyahFromPath(path){
+ const layer=path&&path.closest?path.closest('.svg-layer'):null;
  if(!layer||!layer.dataset.page)return;
- const globalNo=Number((path.id||'').replace('verse-',''));
- if(!Number.isFinite(globalNo)||globalNo<1)return;
- const token=++ayahClickToken,pageNo=Number(layer.dataset.page);
- $('status').textContent='جارٍ تجهيز الآية المختارة…';
+ const pageNo=Number(layer.dataset.page);
+ const pathSurah=Number(path.getAttribute('surah')||path.dataset.surah);
+ const pathAyah=Number(path.getAttribute('ayah')||path.dataset.ayah);
+ const pathNumber=Number(path.getAttribute('number')||path.dataset.number);
+ const pathId=String(path.id||'');
+ const globalNo=pathId.startsWith('verse-')?Number(pathId.slice(6)):pathNumber;
+ if(!(pathSurah>0&&pathAyah>0)&&!(globalNo>0))return;
+ const token=++ayahClickToken;
+ $('status').textContent='جارٍ تحديد الآية المختارة…';
  try{
-  let list;
-  list=await fetchPage(pageNo);
+  const list=await fetchPage(pageNo);
   if(token!==ayahClickToken)return;
-  const pathSurah=Number(path.getAttribute('surah')),pathAyah=Number(path.getAttribute('ayah'));
-  const idx=list.findIndex(a=>(globalNo>0&&Number(a.number)===globalNo)||(pathSurah>0&&pathAyah>0&&Number(a.surah.number)===pathSurah&&Number(a.numberInSurah)===pathAyah));
-  if(idx<0){$('status').textContent='تعذر تحديد بيانات هذه الآية. حاول مرة أخرى.';return}
-  ayahs=list;ayahIndex=idx;repeatDone=0;playing=true;$('audio').pause();
+  const idx=list.findIndex(a=>
+   (pathSurah>0&&pathAyah>0&&Number(a.surah.number)===pathSurah&&Number(a.numberInSurah)===pathAyah)||
+   (globalNo>0&&Number(a.number)===globalNo)
+  );
+  if(idx<0){$('status').textContent='لم أتمكن من مطابقة موضع الآية مع بيانات الصفحة. حاول مرة أخرى.';return}
+  ayahs=list;ayahIndex=idx;repeatDone=0;playing=true;
+  const audio=$('audio');audio.pause();audio.removeAttribute('src');audio.dataset.mp3quranWholeSurah='0';
   const a=ayahs[ayahIndex];currentAyah=a;highlightAyah(a);
   $('status').textContent='تم اختيار سورة '+a.surah.name+' · الآية '+a.numberInSurah;
-  playCurrent();
- }catch(err){if(token===ayahClickToken)$('status').textContent='تعذر تحميل بيانات الآية. تحقق من الاتصال ثم حاول مجدداً.'}
+  await playCurrent();
+ }catch(err){
+  if(token===ayahClickToken)$('status').textContent='تعذر تحميل بيانات الآية. تحقق من الاتصال ثم حاول مجدداً.';
+ }
+}
+$('stage').addEventListener('click',e=>{
+ const path=e.target&&e.target.closest?e.target.closest('path.ayahPolygon'):null;
+ if(path)selectAyahFromPath(path);
 });
 
 $('audio').addEventListener('ended',async()=>{
