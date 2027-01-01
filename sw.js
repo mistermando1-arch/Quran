@@ -53,11 +53,29 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const audioCache = isAudioHost(url.hostname) ? await caches.open(AUDIO_CACHE) : null;
     const cache = await caches.open(REMOTE_CACHE);
+
+    // Keep audio handling unchanged: saved recitations are returned as before.
     if (audioCache) {
       const savedAudio = await audioCache.match(request);
       if (savedAudio) return savedAudio;
     }
+
     const cached = await cache.match(request);
+
+    // Static Quran SVG/page data: serve a cached copy immediately, then refresh it.
+    // This changes network timing only; it never modifies SVG markup or ayah hit targets.
+    if (!audioCache && cached) {
+      event.waitUntil((async () => {
+        try {
+          const fresh = await fetch(request);
+          if (fresh && (fresh.ok || fresh.type === "opaque")) {
+            await cache.put(request, fresh.clone());
+          }
+        } catch (_) {}
+      })());
+      return cached;
+    }
+
     try {
       const response = await fetch(request);
       if (response && (response.ok || response.type === "opaque")) {
