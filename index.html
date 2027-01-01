@@ -584,23 +584,31 @@ async function selectAyahFromPath(path){
   }
   return null;
  };
+ const pathFromEvent=e=>{
+  const chain=typeof e.composedPath==='function'?e.composedPath():[];
+  for(const node of chain){if(isAyahPath(node))return node}
+  const target=e.target;
+  if(isAyahPath(target))return target;
+  if(target&&target.closest){const p=target.closest('.svg-layer path.ayahPolygon');if(p)return p}
+  return findAyahPathAt(e.clientX,e.clientY);
+ };
  const stage=$('stage');
- // One shared hit-test for the whole book avoids left/right slot inconsistencies.
+ // Use the native SVG event target first; geometry lookup is only a fallback.
  stage.addEventListener('pointerdown',e=>{
-  const path=findAyahPathAt(e.clientX,e.clientY);
+  const path=pathFromEvent(e);
   if(path)ayahTapTargets.set(e.pointerId,{path,x:e.clientX,y:e.clientY});
  },true);
  stage.addEventListener('pointerup',e=>{
   const saved=ayahTapTargets.get(e.pointerId);
   ayahTapTargets.delete(e.pointerId);
   if(!saved||Math.hypot(e.clientX-saved.x,e.clientY-saved.y)>12)return;
-  const path=findAyahPathAt(e.clientX,e.clientY)||saved.path;
+  const path=pathFromEvent(e)||saved.path;
   if(path&&path.isConnected){lastAyahPointerAction=Date.now();selectAyahFromPath(path)}
  },true);
  stage.addEventListener('pointercancel',e=>ayahTapTargets.delete(e.pointerId),true);
  stage.addEventListener('click',e=>{
   if(Date.now()-lastAyahPointerAction<700)return;
-  const path=findAyahPathAt(e.clientX,e.clientY);
+  const path=pathFromEvent(e);
   if(path){lastAyahPointerAction=Date.now();selectAyahFromPath(path)}
  },true);
  $('audio').addEventListener('ended',async()=>{
