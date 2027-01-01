@@ -575,47 +575,35 @@ async function selectAyahFromPath(path){
  const ayahTapTargets=new Map();
  let lastAyahPointerAction=0;
  const isAyahPath=node=>!!(node&&node.nodeType===1&&node.matches&&node.matches('path.ayahPolygon'));
- const findAyahPath=e=>{
-  const chain=e&&e.composedPath?e.composedPath():[];
-  let path=chain.find(isAyahPath);
-  if(path)return path;
-  const target=e&&e.target;
-  path=target&&target.closest?target.closest('path.ayahPolygon'):null;
-  if(path)return path;
-  if(e&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)){
-   const hit=document.elementFromPoint(e.clientX,e.clientY);
-   return hit&&hit.closest?hit.closest('.svg-layer path.ayahPolygon'):null;
+ const findAyahPathAt=(x,y)=>{
+  const stack=document.elementsFromPoint?document.elementsFromPoint(x,y):[document.elementFromPoint(x,y)];
+  for(const node of stack){
+   if(isAyahPath(node))return node;
+   const p=node&&node.closest?node.closest('.svg-layer path.ayahPolygon'):null;
+   if(p)return p;
   }
   return null;
  };
- ['leftSvg','rightSvg'].forEach(id=>{
-  const layer=$(id);
-  layer.addEventListener('pointerdown',e=>{
-   const path=findAyahPath(e);
-   if(!path)return;
-   // Record a possible tap without blocking the stage swipe recognizer.
-   ayahTapTargets.set(e.pointerId,{path,x:e.clientX,y:e.clientY});
-  },true);
-  layer.addEventListener('pointerup',e=>{
-   const saved=ayahTapTargets.get(e.pointerId);
-   ayahTapTargets.delete(e.pointerId);
-   if(!saved)return;
-   const dx=e.clientX-saved.x,dy=e.clientY-saved.y;
-   // Only a stationary touch selects an ayah; a drag remains a page turn.
-   if(Math.hypot(dx,dy)<=12&&saved.path&&saved.path.isConnected){
-    lastAyahPointerAction=Date.now();
-    selectAyahFromPath(saved.path);
-   }
-  },true);
-  layer.addEventListener('pointercancel',e=>ayahTapTargets.delete(e.pointerId),true);
-  layer.addEventListener('click',e=>{
-   if(Date.now()-lastAyahPointerAction<700)return;
-   const path=findAyahPath(e);
-   if(path){lastAyahPointerAction=Date.now();selectAyahFromPath(path)}
-  },true);
- });
-
-$('audio').addEventListener('ended',async()=>{
+ const stage=$('stage');
+ // One shared hit-test for the whole book avoids left/right slot inconsistencies.
+ stage.addEventListener('pointerdown',e=>{
+  const path=findAyahPathAt(e.clientX,e.clientY);
+  if(path)ayahTapTargets.set(e.pointerId,{path,x:e.clientX,y:e.clientY});
+ },true);
+ stage.addEventListener('pointerup',e=>{
+  const saved=ayahTapTargets.get(e.pointerId);
+  ayahTapTargets.delete(e.pointerId);
+  if(!saved||Math.hypot(e.clientX-saved.x,e.clientY-saved.y)>12)return;
+  const path=findAyahPathAt(e.clientX,e.clientY)||saved.path;
+  if(path&&path.isConnected){lastAyahPointerAction=Date.now();selectAyahFromPath(path)}
+ },true);
+ stage.addEventListener('pointercancel',e=>ayahTapTargets.delete(e.pointerId),true);
+ stage.addEventListener('click',e=>{
+  if(Date.now()-lastAyahPointerAction<700)return;
+  const path=findAyahPathAt(e.clientX,e.clientY);
+  if(path){lastAyahPointerAction=Date.now();selectAyahFromPath(path)}
+ },true);
+ $('audio').addEventListener('ended',async()=>{
  if(!playing)return;
  if($('audio').dataset.mp3quranWholeSurah==='1'){playing=false;$('status').textContent='اكتملت تلاوة السورة.';return}
  const repeatLimit=Number($('audioRepeat').value)||0;
