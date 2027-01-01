@@ -381,30 +381,30 @@ const pageURL=n=>'https://raw.githubusercontent.com/quran-ws/quran-svg/main/mush
 const fallbackURL=n=>'https://raw.githubusercontent.com/akram-seid/quran-hd-images/main/images/'+String(n).padStart(3,'0')+'.jpg';
 function setImg(img,n){
  const svgBox=$(img.id==='rightImg'?'rightSvg':'leftSvg');
- const url=pageURL(n);
  svgBox.dataset.page=String(n);svgBox.replaceChildren();svgBox.style.display='none';
- img.dataset.page=String(n);img.alt='صفحة المصحف '+n;img.style.opacity='1';img.style.display='none';img.removeAttribute('src');
- const showFallback=()=>{
-  if(svgBox.dataset.page!==String(n))return;
-  // Keep the original SVG page visible as an image if DOM import fails; JPG is the final fallback.
-  img.onerror=()=>{
-   img.onerror=()=>{$('status').textContent='تعذر تحميل صفحة المصحف '+n+'؛ تحقق من الاتصال.';img.style.opacity='0'};
-   img.src=fallbackURL(n);
-  };
-  img.onload=()=>{img.style.opacity='1';img.style.display='block'};
-  img.src=url;img.style.display='block';
+ img.dataset.page=String(n);img.alt='صفحة المصحف '+n;img.style.display='block';img.style.opacity='.25';
+ img.onerror=()=>{
+  if(img.dataset.page!==String(n))return;
+  img.onerror=()=>{$('status').textContent='تعذر تحميل صورة الصفحة '+n+'؛ تحقق من الاتصال.';img.style.opacity='0'};
+  img.src=fallbackURL(n);
  };
- fetch(url,{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('SVG unavailable');return r.text()}).then(markup=>{
+ img.onload=()=>{if(img.dataset.page===String(n))img.style.opacity='1'};
+ img.src=pageURL(n);
+ fetch(pageURL(n),{cache:'force-cache'}).then(r=>{
+  if(!r.ok)throw Error('SVG unavailable');return r.text();
+ }).then(markup=>{
   if(svgBox.dataset.page!==String(n))return;
   const doc=new DOMParser().parseFromString(markup,'image/svg+xml'),svg=doc.documentElement;
-  if(svg.localName!=='svg'||doc.querySelector('parsererror')||svg.querySelectorAll('path').length<5)throw Error('Invalid or incomplete SVG');
+  if(svg.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Invalid SVG');
   svg.querySelectorAll('script,foreignObject').forEach(el=>el.remove());
-  const imported=document.importNode(svg,true);
-  svgBox.replaceChildren(imported);svgBox.style.display='block';img.style.display='none';
+  svgBox.replaceChildren(document.importNode(svg,true));svgBox.style.display='block';img.style.display='none';
   if(currentAyah&&Number(currentAyah.page)===n)highlightAyah(currentAyah);
  }).catch(()=>{
   if(svgBox.dataset.page!==String(n))return;
-  showFallback();
+  if(!img.complete||!img.naturalWidth){
+   img.onerror=()=>{$('status').textContent='تعذر تحميل صورة الصفحة '+n+'؛ تحقق من الاتصال.';img.style.opacity='0'};
+   img.src=fallbackURL(n);
+  }
  });
 }
 function normalizePage(n){n=Math.max(1,Math.min(604,Math.floor(Number(n)||1)));return viewMode==='spread'?(n%2===0?n-1:n):n}
