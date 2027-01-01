@@ -1,4 +1,4 @@
-const CACHE = "quran-mushaf-v34";
+const CACHE = "quran-mushaf-v35";
 const REMOTE_CACHE = "quran-remote-v3";
 const AUDIO_CACHE = "quran-audio-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./performance.js", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
