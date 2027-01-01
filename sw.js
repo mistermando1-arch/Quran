@@ -1,4 +1,4 @@
-const CACHE = "quran-mushaf-v28";
+const CACHE = "quran-mushaf-v29";
 const REMOTE_CACHE = "quran-remote-v2";
 const AUDIO_CACHE = "quran-audio-v1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
@@ -32,7 +32,7 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
-        const response = await fetch(request);
+        const response = await fetch(new Request(request, {cache: "no-store"}));
         if (response && response.ok) {
           const copy = response.clone();
           event.waitUntil(cache.put(request, copy).catch(() => {}));
