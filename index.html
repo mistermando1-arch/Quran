@@ -633,6 +633,23 @@ updateTransform();$('viewMode').value=viewMode;showPage(1);
 </script>
 <style>
 .qh-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#080503d9;backdrop-filter:blur(5px);padding:14px;align-items:center;justify-content:center}.qh-overlay.open{display:flex}.qh-panel{width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;background:linear-gradient(145deg,#193b2d,#17100b 70%);border:1px solid #d6b45d;border-radius:18px;padding:16px;color:#f8eac5;box-shadow:0 24px 80px #000c}.qh-head,.qh-tabs,.qh-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.qh-head h2{margin:0;color:#f0d98e;font-size:20px}.qh-tabs{margin:15px 0 12px}.qh-tabs button.active{background:linear-gradient(#d7b45b,#8d6724);color:#21170a}.qh-pane{display:grid;gap:11px}.qh-pane[hidden]{display:none}.qh-pane h3{margin:3px 0;color:#f0d98e}.qh-pane label{display:grid;gap:5px}.qh-pane input,.qh-pane select{width:100%;background:#24170d;color:#fff0c8;border:1px solid #a98543;border-radius:8px;padding:10px;min-width:0}.qh-pane button,.qh-head button{padding:9px 12px}.qh-note{font-size:12px;line-height:1.8;color:#d9c69c;margin:0}.qh-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qh-compare label{display:grid;gap:5px}.qh-compare button{font-size:12px}.qh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qh-stats div{background:#080c09aa;border:1px solid #b28a3e88;border-radius:10px;padding:13px 5px;text-align:center;display:grid;gap:5px}.qh-stats b{font-size:24px;color:#f0d98e}.qh-stats span{font-size:11px}#qhLoadMore{justify-self:start}@media(max-width:480px){.qh-overlay{padding:8px}.qh-panel{padding:12px;max-height:92dvh}.qh-tabs{display:grid;grid-template-columns:repeat(4,1fr)}.qh-tabs button{padding:8px 3px;font-size:12px}.qh-stats b{font-size:20px}}
+
+/* Final rehal geometry: two crossed slats, no oversized horizontal bar */
+.wooden-stand{width:min(76vw,620px)!important;height:158px!important;bottom:0!important;z-index:1!important;overflow:visible!important}
+.wooden-stand .stand-top{display:none!important}
+.wooden-stand .stand-leg{top:50%!important;left:50%!important;width:30px!important;height:190px!important;border-radius:5px!important;transform-origin:50% 50%!important;background:linear-gradient(90deg,#32190d 0%,#704322 18%,#a66b37 48%,#754522 78%,#32190d 100%)!important;box-shadow:inset 3px 0 5px #f0c27a55,inset -3px 0 5px #160a05,0 7px 11px #0009!important}
+.wooden-stand .stand-leg:after{inset:7px 6px!important;border-left:1px solid #e5b87588!important;border-right:1px solid #1b0c0688!important;background:repeating-linear-gradient(0deg,transparent 0 28px,#e9bd7540 29px 30px)!important}
+.wooden-stand .stand-leg.left{transform:translate(-50%,-50%) rotate(-25deg)!important}
+.wooden-stand .stand-leg.right{transform:translate(-50%,-50%) rotate(25deg)!important}
+.wooden-stand .stand-leg.left:before,.wooden-stand .stand-leg.right:before{left:-12px!important;width:52px!important;height:14px!important;bottom:4px!important}
+@media(max-width:600px){
+ .wooden-stand{width:78vw!important;height:132px!important}
+ .wooden-stand .stand-leg{width:25px!important;height:164px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .wooden-stand{width:64vw!important;height:110px!important}
+ .wooden-stand .stand-leg{width:22px!important;height:138px!important}
+}
 </style><script>
 (()=> {
  const $=id=>document.getElementById(id), overlay=$('advancedHub'), select=$('reciter'), audio=$('audio');
